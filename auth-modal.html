@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Connexion – IsitcEVENT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    /* ══════════════════════════════
+       PAGE LAYOUT
+    ══════════════════════════════ */
+    .auth-page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 20px 40px;
+    }
+
+    /* ══════════════════════════════
+       AUTH CARD
+    ══════════════════════════════ */
+    .auth-card {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      backdrop-filter: blur(24px);
+      width: 100%; max-width: 480px;
+      padding: 44px 40px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+      animation: cardIn 0.5s cubic-bezier(0.34,1.1,0.64,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(32px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Top accent bar */
+    .auth-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--blue-mid), var(--orange));
+    }
+
+    /* ── Logo dans la card ── */
+    .auth-logo {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; margin-bottom: 32px; text-decoration: none;
+    }
+    .auth-logo-icon {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 2px solid var(--orange);
+      background: rgba(242,101,34,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .auth-logo-text {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.3rem;
+      color: var(--white); letter-spacing: -0.5px;
+    }
+    .auth-logo-text em { font-style: normal; color: var(--orange); }
+
+    /* ══════════════════════════════
+       TABS (Connexion / Inscription)
+    ══════════════════════════════ */
+    .auth-tabs {
+      display: flex; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 4px; margin-bottom: 32px; gap: 4px;
+    }
+    .auth-tab {
+      flex: 1; padding: 10px; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
+      background: transparent; color: rgba(255,255,255,0.5);
+      border: none; cursor: pointer; transition: all 0.25s;
+    }
+    .auth-tab.active {
+      background: var(--orange); color: #fff;
+      box-shadow: 0 4px 16px rgba(242,101,34,0.35);
+    }
+
+    /* ══════════════════════════════
+       PANELS (vues)
+    ══════════════════════════════ */
+    .auth-panel { display: none; animation: panelIn 0.35s ease both; }
+    .auth-panel.active { display: block; }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── Titre du panel ── */
+    .panel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem; font-weight: 800;
+      letter-spacing: -0.5px; margin-bottom: 6px;
+    }
+    .panel-sub {
+      font-size: 0.85rem; color: var(--text-muted);
+      margin-bottom: 28px; line-height: 1.6;
+    }
+    .panel-sub a { color: var(--orange); text-decoration: none; }
+    .panel-sub a:hover { text-decoration: underline; }
+
+    /* ══════════════════════════════
+       FORM ELEMENTS
+    ══════════════════════════════ */
+    .form-group {
+      display: flex; flex-direction: column; gap: 7px;
+      margin-bottom: 18px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    label {
+      font-size: 0.8rem; font-weight: 600;
+      color: rgba(255,255,255,0.65); letter-spacing: 0.3px;
+    }
+
+    .input-wrap {
+      position: relative; display: flex; align-items: center;
+    }
+    .input-icon {
+      position: absolute; left: 14px;
+      color: rgba(255,255,255,0.3); font-size: 0.88rem; pointer-events: none;
+      transition: color 0.2s;
+    }
+    .input-wrap:focus-within .input-icon { color: var(--orange); }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px 13px 40px;
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      border-color: var(--orange);
+      background: rgba(242,101,34,0.06);
+      box-shadow: 0 0 0 3px rgba(242,101,34,0.12);
+    }
+    input::placeholder { color: rgba(255,255,255,0.22); }
+    select option { background: #0D1630; }
+
+    /* Toggle mot de passe visible */
+    .toggle-pw {
+      position: absolute; right: 14px;
+      background: none; border: none;
+      color: rgba(255,255,255,0.3); cursor: pointer;
+      font-size: 0.88rem; transition: color 0.2s; padding: 0;
+    }
+    .toggle-pw:hover { color: var(--orange); }
+
+    /* Champ sans icône gauche */
+    .no-icon input { padding-left: 14px; }
+
+    /* ── Message d'erreur / succès inline ── */
+    .field-msg {
+      font-size: 0.75rem; margin-top: 4px;
+      display: none; align-items: center; gap: 5px;
+    }
+    .field-msg.error { color: var(--error); display: flex; }
+    .field-msg.success { color: var(--success); display: flex; }
+
+    /* ── Indicateur force mot de passe ── */
+    .pw-strength { margin-top: 8px; }
+    .pw-strength-bar {
+      height: 4px; border-radius: 2px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden; margin-bottom: 5px;
+    }
+    .pw-strength-fill {
+      height: 100%; border-radius: 2px;
+      width: 0%; transition: width 0.4s, background 0.4s;
+    }
+    .pw-strength-label {
+      font-size: 0.72rem; color: var(--text-muted);
+    }
+
+    /* ── Critères du mot de passe ── */
+    .pw-criteria {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6px 14px; margin-top: 10px;
+    }
+    .pw-criterion {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.75rem; color: rgba(255,255,255,0.35);
+      transition: color 0.2s;
+    }
+    .pw-criterion i { font-size: 0.7rem; }
+    .pw-criterion.ok { color: var(--success); }
+
+    /* ── Checkbox custom ── */
+    .checkbox-wrap {
+      display: flex; align-items: flex-start; gap: 10px;
+      cursor: pointer;
+    }
+    .checkbox-wrap input[type="checkbox"] { display: none; }
+    .checkbox-box {
+      width: 18px; height: 18px; border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .checkbox-wrap input:checked ~ .checkbox-box {
+      background: var(--orange); border-color: var(--orange);
+    }
+    .checkbox-wrap input:checked ~ .checkbox-box::after {
+      content: '✓'; font-size: 0.7rem; color: #fff; font-weight: 700;
+    }
+    .checkbox-label {
+      font-size: 0.82rem; color: rgba(255,255,255,0.55); line-height: 1.5;
+    }
+    .checkbox-label a { color: var(--orange); text-decoration: none; }
+
+    /* ── Séparateur ou ── */
+    .or-divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 22px 0; color: rgba(255,255,255,0.25); font-size: 0.78rem;
+    }
+    .or-divider::before, .or-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── Bouton social ── */
+    .btn-social {
+      width: 100%; padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); border-radius: 12px;
+      color: var(--white); font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 10px;
+      transition: background 0.2s, border-color 0.2s;
+      text-decoration: none; margin-bottom: 10px;
+    }
+    .btn-social:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.2); }
+    .btn-social img { width: 18px; height: 18px; }
+
+    /* ── Bouton principal ── */
+    .btn-submit {
+      width: 100%; padding: 15px;
+      background: var(--orange); color: #fff;
+      border: none; border-radius: 12px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; margin-top: 8px;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      box-shadow: 0 8px 28px rgba(242,101,34,0.35);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { background: #d4541a; transform: translateY(-2px); box-shadow: 0 14px 36px rgba(242,101,34,0.45); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit.loading { pointer-events: none; opacity: 0.75; }
+
+    /* Spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Lien mot de passe oublié ── */
+    .forgot-link {
+      text-align: right; margin-top: -10px; margin-bottom: 18px;
+    }
+    .forgot-link a {
+      font-size: 0.8rem; color: rgba(255,255,255,0.45);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .forgot-link a:hover { color: var(--orange); }
+
+    /* ══════════════════════════════
+       ALERT BANNER (global)
+    ══════════════════════════════ */
+    .alert {
+      display: none; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; border-radius: 12px;
+      margin-bottom: 22px; font-size: 0.85rem; line-height: 1.5;
+    }
+    .alert.show { display: flex; animation: panelIn 0.3s ease both; }
+    .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+    .alert-success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25); color: #86efac; }
+    .alert-info { background: rgba(91,141,238,0.1); border: 1px solid rgba(91,141,238,0.25); color: #93c5fd; }
+    .alert i { margin-top: 2px; flex-shrink: 0; }
+
+    /* ══════════════════════════════
+       ÉTAPES INSCRIPTION
+    ══════════════════════════════ */
+    .step-indicator {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 28px;
+    }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.3);
+      flex-shrink: 0; transition: all 0.3s; position: relative; z-index: 1;
+    }
+    .step-dot.active { border-color: var(--orange); background: rgba(242,101,34,0.15); color: var(--orange); }
+    .step-dot.done { border-color: var(--success); background: rgba(34,197,94,0.15); color: var(--success); }
+    .step-dot.done::after { content: '✓'; font-size: 0.7rem; }
+    .step-dot.done span { display: none; }
+    .step-line {
+      flex: 1; height: 2px; background: var(--border);
+      transition: background 0.4s;
+    }
+    .step-line.done { background: var(--success); }
+
+    /* ══════════════════════════════
+       PANEL MOT DE PASSE OUBLIÉ
+    ══════════════════════════════ */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: none; border: none;
+      color: rgba(255,255,255,0.45); font-size: 0.82rem;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer; margin-bottom: 24px; padding: 0;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--white); }
+
+    /* ── Code OTP ── */
+    .otp-grid {
+      display: flex; gap: 10px; justify-content: center; margin: 24px 0;
+    }
+    .otp-input {
+      width: 52px; height: 60px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700;
+      color: var(--white); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      padding: 0;
+    }
+    .otp-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(242,101,34,0.15);
+    }
+    .otp-input.filled { border-color: rgba(242,101,34,0.5); }
+
+    /* ── Timer renvoyer code ── */
+    .resend-wrap { text-align: center; font-size: 0.82rem; color: var(--text-muted); }
+    .resend-btn {
+      background: none; border: none; color: var(--orange);
+      font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+      cursor: pointer; padding: 0; font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .resend-btn:disabled { opacity: 0.4; cursor: default; }
+    #resend-timer { color: var(--orange); font-weight: 600; }
+
+    /* ══════════════════════════════
+       SUCCESS STATE
+    ══════════════════════════════ */
+    .success-state {
+      text-align: center; padding: 20px 0;
+      animation: panelIn 0.4s ease both;
+    }
+    .success-icon {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(34,197,94,0.12);
+      border: 2px solid rgba(34,197,94,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin: 0 auto 20px;
+      animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .success-state h3 {
+      font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .success-state p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; max-width: 300px; margin: 0 auto 28px; }
+
+    /* ══════════════════════════════
+       ROLE SELECTOR
+    ══════════════════════════════ */
+    .role-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-bottom: 20px;
+    }
+    .role-option { display: none; }
+    .role-label {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 8px; padding: 16px 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid var(--border);
+      border-radius: 14px; cursor: pointer;
+      transition: all 0.2s; text-align: center;
+    }
+    .role-label:hover { border-color: rgba(242,101,34,0.4); background: rgba(242,101,34,0.05); }
+    .role-option:checked + .role-label {
+      border-color: var(--orange);
+      background: rgba(242,101,34,0.1);
+      box-shadow: 0 0 0 3px rgba(242,101,34,0.1);
+    }
+    .role-icon { font-size: 1.6rem; }
+    .role-name { font-size: 0.82rem; font-weight: 600; color: var(--white); }
+    .role-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+
+    /* ══════════════════════════════
+       FOOTER DE CARD
+    ══════════════════════════════ */
+    .auth-card-footer {
+      text-align: center; margin-top: 24px;
+      font-size: 0.8rem; color: var(--text-muted);
+    }
+    .auth-card-footer a { color: var(--orange); text-decoration: none; }
+    /* ══════════════════════════════
+       TOAST NOTIFICATION
+    ══════════════════════════════ */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(20,28,55,0.95); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 22px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.88rem; z-index: 9999;
+      opacity: 0; pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.34,1.3,0.64,1);
+      backdrop-filter: blur(20px); white-space: nowrap;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: all; }
+    .toast-icon { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     NAV
+══════════════════════════════ -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="logo.png" alt="IsitcEVENT Logo"/>
+    <span>Isitc<em>EVENT</em></span>
+  </a>
+   <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="evenement.html">Événements</a></li>
+    <li><a href="clubs.html">Clubs</a></li>
+    <li><a href="calendrier.html">Calendrier</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="auth-modal.html" class="btn-nav">Se connecter</a></li>
+  </ul>
+</nav>
+
+<!-- ORBS -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- ══════════════════════════════
+     PAGE
+══════════════════════════════ -->
+<div class="auth-page">
+  <div class="auth-card" id="authCard">
+
+    <!-- LOGO -->
+    <a href="index.html" class="auth-logo">
+      <div class="auth-logo-icon"><img src="logo.png" style="width:35px;height:35px;"></div>
+      <div class="auth-logo-text">Isitc<em>EVENT</em></div>
+    </a>
+
+    <!-- ════════════════════════
+         VUE 1 : CONNEXION / INSCRIPTION
+    ════════════════════════ -->
+    <div id="view-main" class="auth-view active">
+
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Se connecter</button>
+        <button class="auth-tab" onclick="switchTab('register')">Créer un compte</button>
+      </div>
+
+      <!-- ─── PANEL CONNEXION ─── -->
+      <div class="auth-panel active" id="panel-login">
+        <h2 class="panel-title">Bon retour 👋</h2>
+        <p class="panel-sub">Connectez-vous à votre compte IsitcEVENT</p>
+
+        <div class="alert alert-error" id="login-error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="login-error-msg">Email ou mot de passe incorrect.</span>
+        </div>
+
+        <div class="form-group">
+          <label>Adresse email</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            <input type="email" id="login-email" placeholder="prenom.nom@isitcom.tn"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="login-pw" placeholder="Votre mot de passe"/>
+            <button class="toggle-pw" type="button" onclick="togglePw('login-pw', this)">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="forgot-link">
+          <a href="#" onclick="showView('view-forgot'); return false;">Mot de passe oublié ?</a>
+        </div>
+
+        <label class="checkbox-wrap" style="margin-bottom:20px">
+          <input type="checkbox" id="remember"/>
+          <span class="checkbox-box"></span>
+          <span class="checkbox-label">Se souvenir de moi pendant 30 jours</span>
+        </label>
+
+        <button class="btn-submit" onclick="handleLogin(this)">
+          <span class="btn-text"><i class="fa-solid fa-arrow-right-to-bracket"></i> Se connecter</span>
+          <div class="spinner"></div>
+        </button>
+
+        <div class="or-divider">ou continuer avec</div>
+
+        <a href="#" class="btn-social">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Continuer avec Google
+        </a>
+
+        <a href="#" class="btn-social">
+          <i class="fa-brands fa-facebook-f" style="color:#1877F2;font-size:1rem"></i>
+          Continuer avec Facebook
+        </a>
+      </div>
+
+      <!-- ─── PANEL INSCRIPTION ─── -->
+      <div class="auth-panel" id="panel-register">
+        <!-- Indicateur étapes -->
+        <div class="step-indicator" id="reg-steps">
+          <div class="step-dot active" id="sdot-1"><span>1</span></div>
+          <div class="step-line" id="sline-1"></div>
+          <div class="step-dot" id="sdot-2"><span>2</span></div>
+          <div class="step-line" id="sline-2"></div>
+          <div class="step-dot" id="sdot-3"><span>3</span></div>
+        </div>
+
+        <!-- ÉTAPE 1 : Identité -->
+        <div id="reg-step-1">
+          <h2 class="panel-title">Rejoignez-nous ✨</h2>
+          <p class="panel-sub">Étape 1 sur 3 — Vos informations personnelles</p>
+
+          <div class="alert alert-error" id="reg-error-1"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prénom *</label>
+              <div class="input-wrap">
+                <i class="fa-regular fa-user input-icon"></i>
+                <input type="text" id="reg-fname" placeholder="Prénom"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nom *</label>
+              <div class="input-wrap">
+                <i class="fa-regular fa-user input-icon"></i>
+                <input type="text" id="reg-lname" placeholder="Nom"/>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email universitaire *</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-envelope input-icon"></i>
+              <input type="email" id="reg-email" placeholder="prenom.nom@isitcom.tn"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Numéro de téléphone</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-phone input-icon"></i>
+              <input type="text" id="reg-phone" placeholder="+216 XX XXX XXX"/>
+            </div>
+          </div>
+
+          <button class="btn-submit" onclick="regStep1(this)">
+            <span class="btn-text">Continuer <i class="fa-solid fa-arrow-right"></i></span>
+            <div class="spinner"></div>
+          </button>
+        </div>
+
+        <!-- ÉTAPE 2 : Rôle & Mot de passe -->
+        <div id="reg-step-2" style="display:none">
+          <h2 class="panel-title">Votre profil 🏛️</h2>
+          <p class="panel-sub">Étape 2 sur 3 — Rôle et sécurité du compte</p>
+
+          <div class="alert alert-error" id="reg-error-2"></div>
+
+          <div class="form-group">
+            <label>Vous êtes... *</label>
+            <div class="role-grid">
+              <div>
+                <input type="radio" name="role" id="role-etu" value="etudiant" class="role-option" checked/>
+                <label for="role-etu" class="role-label">
+                  <span class="role-icon">🎓</span>
+                  <span class="role-name">Étudiant</span>
+                  <span class="role-desc">ISITCOM</span>
+                </label>
+              </div>
+                <input type="radio" name="role" id="role-club" value="club" class="role-option"/>
+                <label for="role-club" class="role-label">
+                  <span class="role-icon">🏛️</span>
+                  <span class="role-name">Club</span>
+                  <span class="role-desc">Responsable de club</span>
+                </label>
+              </div>
+              <div>
+                <input type="radio" name="role" id="role-admin" value="admin" class="role-option"/>
+                <label for="role-admin" class="role-label">
+                  <span class="role-icon">⚙️</span>
+                  <span class="role-name">Administration</span>
+                  <span class="role-desc">Personnel admin.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Mot de passe *</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="reg-pw" placeholder="Créez un mot de passe fort" oninput="checkPwStrength(this.value)"/>
+              <button class="toggle-pw" type="button" onclick="togglePw('reg-pw', this)">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+            <div class="pw-strength">
+              <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-fill"></div></div>
+              <span class="pw-strength-label" id="pw-label">Entrez un mot de passe</span>
+            </div>
+            <div class="pw-criteria">
+              <div class="pw-criterion" id="cr-len"><i class="fa-solid fa-circle-xmark"></i> 8 caractères min.</div>
+              <div class="pw-criterion" id="cr-maj"><i class="fa-solid fa-circle-xmark"></i> Une majuscule</div>
+              <div class="pw-criterion" id="cr-num"><i class="fa-solid fa-circle-xmark"></i> Un chiffre</div>
+              <div class="pw-criterion" id="cr-spe"><i class="fa-solid fa-circle-xmark"></i> Un caractère spécial</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Confirmer le mot de passe *</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="reg-pw2" placeholder="Répétez le mot de passe"/>
+              <button class="toggle-pw" type="button" onclick="togglePw('reg-pw2', this)">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px">
+            <button class="btn-submit" style="background:rgba(255,255,255,0.07);box-shadow:none;color:var(--white)" onclick="showRegStep(1)">
+              <span class="btn-text"><i class="fa-solid fa-arrow-left"></i> Retour</span>
+              <div class="spinner"></div>
+            </button>
+            <button class="btn-submit" onclick="regStep2(this)">
+              <span class="btn-text">Continuer <i class="fa-solid fa-arrow-right"></i></span>
+              <div class="spinner"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 3 : CGU & Confirmation -->
+        <div id="reg-step-3" style="display:none">
+          <h2 class="panel-title">Dernière étape 🎉</h2>
+          <p class="panel-sub">Étape 3 sur 3 — Confirmez votre inscription</p>
+
+          <div class="alert alert-error" id="reg-error-3"></div>
+
+          <div class="alert alert-info show" style="margin-bottom:18px">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Un email de vérification sera envoyé à <strong id="confirm-email-display"></strong></span>
+          </div>
+
+          <label class="checkbox-wrap" style="margin-bottom:14px">
+            <input type="checkbox" id="agree-cgu"/>
+            <span class="checkbox-box"></span>
+            <span class="checkbox-label">J'accepte les <a href="#">conditions d'utilisation</a> et la <a href="#">politique de confidentialité</a> d'IsitcEVENT *</span>
+          </label>
+
+          <label class="checkbox-wrap" style="margin-bottom:24px">
+            <input type="checkbox" id="agree-notif"/>
+            <span class="checkbox-box"></span>
+            <span class="checkbox-label">Je souhaite recevoir des notifications sur les prochains événements ISITCOM</span>
+          </label>
+
+          <div style="display:flex;gap:10px">
+            <button class="btn-submit" style="background:rgba(255,255,255,0.07);box-shadow:none;color:var(--white)" onclick="showRegStep(2)">
+              <span class="btn-text"><i class="fa-solid fa-arrow-left"></i> Retour</span>
+              <div class="spinner"></div>
+            </button>
+            <button class="btn-submit" onclick="handleRegister(this)">
+              <span class="btn-text"><i class="fa-solid fa-check"></i> Créer mon compte</span>
+              <div class="spinner"></div>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /panel-register -->
+    </div><!-- /view-main -->
+
+
+    <!-- ════════════════════════
+         VUE 2 : MOT DE PASSE OUBLIÉ
+    ════════════════════════ -->
+    <div id="view-forgot" class="auth-view" style="display:none">
+
+      <!-- SOUS-VUE A : Saisir l'email -->
+      <div id="forgot-a">
+        <button class="back-btn" onclick="showView('view-main')">
+          <i class="fa-solid fa-arrow-left"></i> Retour à la connexion
+        </button>
+        <h2 class="panel-title">Mot de passe oublié 🔑</h2>
+        <p class="panel-sub">Entrez votre adresse email. Nous vous enverrons un code de vérification à 6 chiffres.</p>
+
+        <div class="alert alert-error" id="forgot-error"></div>
+
+        <div class="form-group">
+          <label>Adresse email</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            <input type="email" id="forgot-email" placeholder="prenom.nom@isitcom.tn"/>
+          </div>
+        </div>
+
+        <button class="btn-submit" onclick="handleForgot(this)">
+          <span class="btn-text"><i class="fa-solid fa-paper-plane"></i> Envoyer le code</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+
+      <!-- SOUS-VUE B : Vérifier le code OTP -->
+      <div id="forgot-b" style="display:none">
+        <button class="back-btn" onclick="showForgotStep('a')">
+          <i class="fa-solid fa-arrow-left"></i> Modifier l'email
+        </button>
+        <h2 class="panel-title">Vérification 📩</h2>
+        <p class="panel-sub">Entrez le code à 6 chiffres envoyé à <strong id="otp-email-display" style="color:var(--orange)"></strong></p>
+
+        <div class="alert alert-error" id="otp-error"></div>
+
+        <div class="otp-grid">
+          <input type="text" class="otp-input" maxlength="1" oninput="otpNext(this, 0)" onkeydown="otpBack(event, 0)"/>
+          <input type="text" class="otp-input" maxlength="1" oninput="otpNext(this, 1)" onkeydown="otpBack(event, 1)"/>
+          <input type="text" class="otp-input" maxlength="1" oninput="otpNext(this, 2)" onkeydown="otpBack(event, 2)"/>
+          <input type="text" class="otp-input" maxlength="1" oninput="otpNext(this, 3)" onkeydown="otpBack(event, 3)"/>
+          <input type="text" class="otp-input" maxlength="1" oninput="otpNext(this, 4)" onkeydown="otpBack(event, 4)"/>
+          <input type="text" class="otp-input" maxlength="1" oninput="otpNext(this, 5)" onkeydown="otpBack(event, 5)"/>
+        </div>
+
+        <div class="resend-wrap" style="margin-bottom:20px">
+          Renvoyer le code dans <span id="resend-timer">60s</span>
+          &nbsp;·&nbsp;
+          <button class="resend-btn" id="resend-btn" disabled onclick="resendOtp()">Renvoyer</button>
+        </div>
+
+        <button class="btn-submit" onclick="handleOtp(this)">
+          <span class="btn-text"><i class="fa-solid fa-shield-check"></i> Vérifier le code</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+
+      <!-- SOUS-VUE C : Nouveau mot de passe -->
+      <div id="forgot-c" style="display:none">
+        <button class="back-btn" onclick="showForgotStep('b')">
+          <i class="fa-solid fa-arrow-left"></i> Retour
+        </button>
+        <h2 class="panel-title">Nouveau mot de passe 🔒</h2>
+        <p class="panel-sub">Choisissez un mot de passe fort et sécurisé pour votre compte.</p>
+
+        <div class="alert alert-error" id="newpw-error"></div>
+
+        <div class="form-group">
+          <label>Nouveau mot de passe *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="new-pw" placeholder="Nouveau mot de passe" oninput="checkPwStrength2(this.value)"/>
+            <button class="toggle-pw" type="button" onclick="togglePw('new-pw', this)">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-fill2"></div></div>
+            <span class="pw-strength-label" id="pw-label2">Entrez un mot de passe</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Confirmer le nouveau mot de passe *</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="new-pw2" placeholder="Confirmez le mot de passe"/>
+            <button class="toggle-pw" type="button" onclick="togglePw('new-pw2', this)">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-submit" onclick="handleNewPw(this)">
+          <span class="btn-text"><i class="fa-solid fa-floppy-disk"></i> Enregistrer le mot de passe</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+
+      <!-- SOUS-VUE D : Succès reset -->
+      <div id="forgot-d" style="display:none">
+        <div class="success-state">
+          <div class="success-icon">✅</div>
+          <h3>Mot de passe réinitialisé !</h3>
+          <p>Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.</p>
+          <button class="btn-submit" onclick="showView('view-main'); switchTab('login')">
+            <span class="btn-text"><i class="fa-solid fa-arrow-right-to-bracket"></i> Aller à la connexion</span>
+            <div class="spinner"></div>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /view-forgot -->
+
+
+    <!-- ════════════════════════
+         VUE 3 : SUCCÈS INSCRIPTION
+    ════════════════════════ -->
+    <div id="view-success" class="auth-view" style="display:none">
+      <div class="success-state">
+        <div class="success-icon">🎉</div>
+        <h3>Compte créé avec succès !</h3>
+        <p>Bienvenue sur IsitcEVENT ! Un email de confirmation a été envoyé à votre adresse. Vérifiez votre boîte mail pour activer votre compte.</p>
+        <button class="btn-submit" onclick="showView('view-main'); switchTab('login')">
+          <span class="btn-text"><i class="fa-solid fa-arrow-right-to-bracket"></i> Se connecter</span>
+          <div class="spinner"></div>
+        </button>
+        <div class="auth-card-footer" style="margin-top:16px">
+          <a href="index.html">← Retour à l'accueil</a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /auth-card -->
+</div><!-- /auth-page -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg">Message</span>
+</div>
+
+<!-- ══════════════════════════════
+     JAVASCRIPT
+══════════════════════════════ -->
+<script>
+  /* ══════════ UTILITAIRES ══════════ */
+
+  function showToast(msg, icon = '✅', duration = 3500) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-icon').textContent = icon;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  function showAlert(id, msg, type = 'error') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = `alert alert-${type} show`;
+    el.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-info'}"></i><span>${msg}</span>`;
+  }
+
+  function hideAlert(id) {
+    const el = document.getElementById(id);
+    if (el) { el.className = 'alert'; el.innerHTML = ''; }
+  }
+
+  function setLoading(btn, on) {
+    btn.classList.toggle('loading', on);
+  }
+
+  function fakeDelay(ms = 1400) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  /* ══════════ NAVIGATION VUES ══════════ */
+
+  function showView(viewId) {
+    document.querySelectorAll('.auth-view').forEach(v => v.style.display = 'none');
+    const v = document.getElementById(viewId);
+    if (v) { v.style.display = 'block'; v.style.animation = 'panelIn 0.35s ease both'; }
+  }
+
+  /* ══════════ TABS CONNEXION / INSCRIPTION ══════════ */
+
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+    });
+    document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+    document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+    if (tab === 'login') {
+      document.getElementById('panel-login').style.display = 'block';
+      document.getElementById('panel-register').style.display = 'none';
+    } else {
+      document.getElementById('panel-login').style.display = 'none';
+      document.getElementById('panel-register').style.display = 'block';
+      showRegStep(1);
+    }
+  }
+
+  // Init correct display
+  document.getElementById('panel-login').style.display = 'block';
+  document.getElementById('panel-register').style.display = 'none';
+
+  /* ══════════ TOGGLE MOT DE PASSE ══════════ */
+
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.className = 'fa-regular fa-eye-slash';
+    } else {
+      input.type = 'password';
+      icon.className = 'fa-regular fa-eye';
+    }
+  }
+
+  /* ══════════ FORCE MOT DE PASSE ══════════ */
+
+  function getPwScore(pw) {
+    let score = 0;
+    const len = pw.length >= 8;
+    const maj = /[A-Z]/.test(pw);
+    const num = /[0-9]/.test(pw);
+    const spe = /[^A-Za-z0-9]/.test(pw);
+    if (len) score++;
+    if (maj) score++;
+    if (num) score++;
+    if (spe) score++;
+    if (pw.length >= 12) score++;
+    return { score, len, maj, num, spe };
+  }
+
+  function updateCriteria(data, prefix = '') {
+    const setOk = (id, ok) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('ok', ok);
+      el.querySelector('i').className = ok ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark';
+    };
+    setOk(`${prefix}cr-len`, data.len);
+    setOk(`${prefix}cr-maj`, data.maj);
+    setOk(`${prefix}cr-num`, data.num);
+    setOk(`${prefix}cr-spe`, data.spe);
+  }
+
+  function renderStrength(score, fillId, labelId) {
+    const fill = document.getElementById(fillId);
+    const label = document.getElementById(labelId);
+    const levels = [
+      { pct: '0%',   color: 'transparent', text: 'Entrez un mot de passe' },
+      { pct: '25%',  color: '#ef4444',      text: 'Très faible' },
+      { pct: '50%',  color: '#f97316',      text: 'Faible' },
+      { pct: '65%',  color: '#eab308',      text: 'Moyen' },
+      { pct: '85%',  color: '#22c55e',      text: 'Fort' },
+      { pct: '100%', color: '#16a34a',      text: 'Très fort ✓' },
+    ];
+    const l = levels[Math.min(score, 5)];
+    fill.style.width = l.pct; fill.style.background = l.color;
+    label.textContent = l.text; label.style.color = score >= 4 ? '#22c55e' : 'rgba(255,255,255,0.45)';
+  }
+
+  function checkPwStrength(pw) {
+    const d = getPwScore(pw);
+    renderStrength(pw ? d.score : 0, 'pw-fill', 'pw-label');
+    updateCriteria(d, '');
+  }
+
+  function checkPwStrength2(pw) {
+    const d = getPwScore(pw);
+    renderStrength(pw ? d.score : 0, 'pw-fill2', 'pw-label2');
+  }
+
+  /* ══════════ CONNEXION ══════════ */
+
+  async function handleLogin(btn) {
+    const email = document.getElementById('login-email').value.trim();
+    const pw = document.getElementById('login-pw').value;
+    hideAlert('login-error');
+
+    if (!email || !pw) {
+      showAlert('login-error', 'Veuillez remplir tous les champs.');
+      return;
+    }
+    if (!email.includes('@')) {
+      showAlert('login-error', 'Adresse email invalide.');
+      return;
+    }
+
+    setLoading(btn, true);
+    await fakeDelay();
+    setLoading(btn, false);
+
+    // Simulation : accepte tout sauf "wrong@test.com"
+    if (email === 'wrong@test.com') {
+      showAlert('login-error', 'Email ou mot de passe incorrect. Vérifiez vos identifiants.');
+    } else {
+      showToast('Connexion réussie ! Redirection...', '✅');
+      setTimeout(() => { window.location.href = 'index.html'; }, 1800);
+    }
+  }
+
+  /* ══════════ INSCRIPTION – ÉTAPES ══════════ */
+
+  function showRegStep(n) {
+    [1, 2, 3].forEach(i => {
+      document.getElementById(`reg-step-${i}`).style.display = i === n ? 'block' : 'none';
+    });
+    // Steps dots
+    [1, 2, 3].forEach(i => {
+      const dot = document.getElementById(`sdot-${i}`);
+      dot.className = 'step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    });
+    [1, 2].forEach(i => {
+      const line = document.getElementById(`sline-${i}`);
+      if (line) line.className = 'step-line' + (i < n ? ' done' : '');
+    });
+  }
+
+  async function regStep1(btn) {
+    const fname = document.getElementById('reg-fname').value.trim();
+    const lname = document.getElementById('reg-lname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    hideAlert('reg-error-1');
+
+    if (!fname || !lname || !email) {
+      showAlert('reg-error-1', 'Veuillez remplir les champs obligatoires (*).');
+      return;
+    }
+    if (!email.includes('@')) {
+      showAlert('reg-error-1', 'Adresse email invalide.');
+      return;
+    }
+
+    setLoading(btn, true);
+    await fakeDelay(900);
+    setLoading(btn, false);
+    showRegStep(2);
+  }
+
+  async function regStep2(btn) {
+    const pw = document.getElementById('reg-pw').value;
+    const pw2 = document.getElementById('reg-pw2').value;
+    hideAlert('reg-error-2');
+
+    const { score, len, maj, num, spe } = getPwScore(pw);
+    if (!len || !maj || !num || !spe) {
+      showAlert('reg-error-2', 'Le mot de passe ne respecte pas tous les critères de sécurité.');
+      return;
+    }
+    if (pw !== pw2) {
+      showAlert('reg-error-2', 'Les mots de passe ne correspondent pas.');
+      return;
+    }
+
+    setLoading(btn, true);
+    await fakeDelay(700);
+    setLoading(btn, false);
+
+    const email = document.getElementById('reg-email').value.trim();
+    document.getElementById('confirm-email-display').textContent = email;
+    showRegStep(3);
+  }
+
+  async function handleRegister(btn) {
+    hideAlert('reg-error-3');
+    if (!document.getElementById('agree-cgu').checked) {
+      showAlert('reg-error-3', 'Vous devez accepter les conditions d\'utilisation pour continuer.');
+      return;
+    }
+
+    setLoading(btn, true);
+    await fakeDelay(1600);
+    setLoading(btn, false);
+
+    showView('view-success');
+    showToast('Compte créé ! Vérifiez votre email.', '🎉');
+  }
+
+  /* ══════════ MOT DE PASSE OUBLIÉ ══════════ */
+
+  function showForgotStep(step) {
+    ['a', 'b', 'c', 'd'].forEach(s => {
+      document.getElementById(`forgot-${s}`).style.display = s === step ? 'block' : 'none';
+    });
+  }
+
+  async function handleForgot(btn) {
+    const email = document.getElementById('forgot-email').value.trim();
+    hideAlert('forgot-error');
+
+    if (!email || !email.includes('@')) {
+      showAlert('forgot-error', 'Veuillez entrer une adresse email valide.');
+      return;
+    }
+
+    setLoading(btn, true);
+    await fakeDelay();
+    setLoading(btn, false);
+
+    document.getElementById('otp-email-display').textContent = email;
+    showForgotStep('b');
+    showToast('Code envoyé ! Vérifiez votre boîte mail.', '📩');
+    startResendTimer();
+    // Focus sur le 1er input OTP
+    setTimeout(() => document.querySelectorAll('.otp-input')[0]?.focus(), 100);
+  }
+
+  /* ── OTP Navigation ── */
+  function otpNext(input, idx) {
+    input.value = input.value.replace(/[^0-9]/g, '').slice(-1);
+    input.classList.toggle('filled', input.value !== '');
+    if (input.value && idx < 5) {
+      document.querySelectorAll('.otp-input')[idx + 1].focus();
+    }
+    // Auto-submit si tous remplis
+    const all = Array.from(document.querySelectorAll('.otp-input'));
+    if (all.every(i => i.value)) {
+      setTimeout(() => handleOtp(document.querySelector('#forgot-b .btn-submit')), 300);
+    }
+  }
+
+  function otpBack(e, idx) {
+    if (e.key === 'Backspace') {
+      const inputs = document.querySelectorAll('.otp-input');
+      if (!inputs[idx].value && idx > 0) {
+        inputs[idx - 1].focus();
+        inputs[idx - 1].value = '';
+        inputs[idx - 1].classList.remove('filled');
+      }
+    }
+  }
+
+  async function handleOtp(btn) {
+    const inputs = document.querySelectorAll('.otp-input');
+    const code = Array.from(inputs).map(i => i.value).join('');
+    hideAlert('otp-error');
+
+    if (code.length < 6) {
+      showAlert('otp-error', 'Veuillez entrer le code complet à 6 chiffres.');
+      return;
+    }
+
+    setLoading(btn, true);
+    await fakeDelay();
+    setLoading(btn, false);
+
+    // Simulation : code "000000" = erreur
+    if (code === '000000') {
+      showAlert('otp-error', 'Code incorrect ou expiré. Veuillez réessayer.');
+      inputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
+      inputs[0].focus();
+    } else {
+      showForgotStep('c');
+      showToast('Code vérifié !', '✅');
+    }
+  }
+
+  /* ── Timer renvoyer code ── */
+  let timerInterval = null;
+  function startResendTimer() {
+    let sec = 60;
+    const timerEl = document.getElementById('resend-timer');
+    const btn = document.getElementById('resend-btn');
+    btn.disabled = true;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      sec--;
+      timerEl.textContent = sec + 's';
+      if (sec <= 0) {
+        clearInterval(timerInterval);
+        timerEl.textContent = '';
+        btn.disabled = false;
+      }
+    }, 1000);
+  }
+
+  function resendOtp() {
+    showToast('Nouveau code envoyé !', '📩');
+    startResendTimer();
+    document.querySelectorAll('.otp-input').forEach(i => { i.value = ''; i.classList.remove('filled'); });
+    document.querySelectorAll('.otp-input')[0].focus();
+  }
+
+  /* ── Nouveau mot de passe ── */
+  async function handleNewPw(btn) {
+    const pw = document.getElementById('new-pw').value;
+    const pw2 = document.getElementById('new-pw2').value;
+    hideAlert('newpw-error');
+
+    const { len, maj, num, spe } = getPwScore(pw);
+    if (!len || !maj || !num || !spe) {
+      showAlert('newpw-error', 'Le mot de passe ne respecte pas les critères de sécurité.');
+      return;
+    }
+    if (pw !== pw2) {
+      showAlert('newpw-error', 'Les mots de passe ne correspondent pas.');
+      return;
+    }
+
+    setLoading(btn, true);
+    await fakeDelay();
+    setLoading(btn, false);
+
+    showForgotStep('d');
+    showToast('Mot de passe modifié avec succès !', '🔒');
+  }
+</script>
+</body>
+</html>

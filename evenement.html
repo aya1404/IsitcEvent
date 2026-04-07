@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Événements – IsitcEVENT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+  /* ══════════════════════════════
+     PAGE HERO – ÉVÉNEMENTS
+  ══════════════════════════════ */
+  .ev-hero {
+    position: relative;
+    min-height: 56vh;
+    display: flex;
+    align-items: center;
+    padding: 140px 6vw 80px;
+    overflow: hidden;
+  }
+  .ev-hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(43,82,208,0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 10%, rgba(242,101,34,0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 90%, rgba(13,34,112,0.5) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  /* Animated floating orbs */
+  .ev-orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); pointer-events: none;
+  }
+  .ev-orb-1 { width: 550px; height: 550px; background: var(--blue-mid); opacity: 0.28; top: -200px; left: -120px; animation: orbDrift1 12s ease-in-out infinite; }
+  .ev-orb-2 { width: 380px; height: 380px; background: var(--orange); opacity: 0.18; top: 40px; right: -100px; animation: orbDrift2 10s ease-in-out infinite; }
+  @keyframes orbDrift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,20px)} }
+  @keyframes orbDrift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,30px)} }
+
+  .ev-hero-inner {
+    position: relative; z-index: 2;
+    max-width: 680px;
+  }
+  .ev-hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(242,101,34,0.12);
+    border: 1px solid rgba(242,101,34,0.3);
+    padding: 6px 18px; border-radius: 50px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--orange);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .ev-hero-badge::before {
+    content: ''; width: 7px; height: 7px; background: var(--orange);
+    border-radius: 50%; animation: pulse 1.8s infinite;
+  }
+  .ev-hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -2px;
+    animation: fadeUp 0.6s 0.12s ease both;
+    margin-bottom: 20px;
+  }
+  .ev-hero-title .accent { color: var(--orange); }
+  .ev-hero-sub {
+    font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+    color: rgba(255,255,255,0.52);
+    line-height: 1.72; font-weight: 300;
+    max-width: 480px;
+    animation: fadeUp 0.6s 0.24s ease both;
+    margin-bottom: 36px;
+  }
+  .ev-hero-actions {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.36s ease both;
+  }
+
+  /* Stat pills */
+  .ev-stats-strip {
+    position: absolute; right: 6vw; bottom: 40px;
+    display: flex; flex-direction: column; gap: 14px;
+    z-index: 2;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+  .ev-stat-pill {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px; padding: 14px 22px;
+    backdrop-filter: blur(16px);
+    min-width: 220px;
+  }
+  .ev-stat-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .ev-stat-icon.orange { background: rgba(242,101,34,0.18); }
+  .ev-stat-icon.blue   { background: rgba(43,82,208,0.22); }
+  .ev-stat-icon.purple { background: rgba(124,58,237,0.2); }
+  .ev-stat-num {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem;
+    font-weight: 800; line-height: 1; color: var(--white);
+  }
+  .ev-stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.42); margin-top: 2px; }
+
+  @media (max-width: 900px) {
+    .ev-stats-strip { position: relative; right: auto; bottom: auto; flex-direction: row; flex-wrap: wrap; margin-top: 40px; }
+    .ev-hero { flex-direction: column; min-height: auto; }
+    .ev-hero-inner { max-width: 100%; }
+  }
+
+  /* ══════════════════════════════
+     SEARCH & FILTER BAR
+  ══════════════════════════════ */
+  .ev-controls {
+    position: sticky; top: 74px; z-index: 50;
+    background: rgba(8,13,31,0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 6vw;
+    display: flex; align-items: center; gap: 16px;
+    flex-wrap: wrap;
+  }
+  .ev-search {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 50px; padding: 10px 20px;
+    flex: 1; min-width: 200px;
+    transition: border-color 0.2s;
+  }
+  .ev-search:focus-within { border-color: var(--orange); }
+  .ev-search i { color: rgba(255,255,255,0.35); font-size: 0.85rem; }
+  .ev-search input {
+    background: none; border: none; outline: none;
+    color: var(--white); font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif; width: 100%;
+  }
+  .ev-search input::placeholder { color: rgba(255,255,255,0.3); }
+
+  .ev-filter-tabs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .ev-filter-tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: rgba(255,255,255,0.6);
+    padding: 8px 18px; border-radius: 50px;
+    font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.3px;
+  }
+  .ev-filter-tab:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: var(--white);
+  }
+  .ev-filter-tab.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+  }
+  .ev-sort {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: rgba(255,255,255,0.7);
+    padding: 10px 16px; border-radius: 50px;
+    font-size: 0.8rem; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; outline: none;
+  }
+  .ev-count {
+    font-size: 0.78rem; color: rgba(255,255,255,0.35);
+    white-space: nowrap; margin-left: auto;
+  }
+  .ev-count span { color: var(--orange); font-weight: 700; }
+
+  /* ══════════════════════════════
+     FEATURED EVENT (banner)
+  ══════════════════════════════ */
+  .ev-featured-section {
+    padding: 60px 6vw 40px;
+    position: relative; z-index: 1;
+  }
+  .ev-featured-label {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+  }
+  .ev-featured-label span {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--orange);
+  }
+  .ev-featured-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .ev-featured-banner {
+    position: relative; border-radius: 28px; overflow: hidden;
+    background: linear-gradient(135deg, #0a1640 0%, #091230 100%);
+    border: 1px solid rgba(43,82,208,0.35);
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 340px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .ev-featured-banner:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.4), 0 0 0 1px rgba(242,101,34,0.3);
+  }
+  .ev-feat-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 70% 50%, rgba(43,82,208,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse at 0% 100%, rgba(242,101,34,0.12) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .ev-feat-left {
+    position: relative; z-index: 2;
+    padding: 48px 52px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .ev-feat-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(242,101,34,0.15);
+    border: 1px solid rgba(242,101,34,0.35);
+    color: var(--orange); font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 14px; border-radius: 50px;
+    margin-bottom: 20px; width: fit-content;
+  }
+  .ev-feat-tag::before {
+    content: ''; width: 6px; height: 6px; background: var(--orange);
+    border-radius: 50%; animation: pulse 1.8s infinite;
+  }
+  .ev-feat-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -1px; margin-bottom: 16px;
+    color: var(--white);
+  }
+  .ev-feat-desc {
+    font-size: 0.9rem; color: rgba(255,255,255,0.5);
+    line-height: 1.7; font-weight: 300;
+    max-width: 380px; margin-bottom: 28px;
+  }
+  .ev-feat-meta {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .ev-feat-meta-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: rgba(255,255,255,0.5);
+  }
+  .ev-feat-meta-item i { color: var(--orange); font-size: 0.72rem; }
+  .ev-feat-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .ev-feat-right {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 40px;
+    overflow: hidden;
+  }
+  .ev-feat-emoji-wrap {
+    font-size: 9rem; line-height: 1;
+    filter: drop-shadow(0 0 60px rgba(242,101,34,0.4));
+    animation: float 4s ease-in-out infinite;
+  }
+  /* Decorative rings */
+  .ev-feat-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+  .ev-feat-ring-1 { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .ev-feat-ring-2 { width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .ev-feat-ring-3 { width: 120px; height: 120px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .ev-feat-participants-badge {
+    position: absolute; bottom: 24px; right: 24px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    border-radius: 14px; padding: 12px 16px;
+    text-align: center;
+  }
+  .ev-feat-participants-badge .ev-num {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem;
+    font-weight: 800; color: var(--orange); line-height: 1;
+  }
+  .ev-feat-participants-badge .ev-lbl {
+    font-size: 0.68rem; color: rgba(255,255,255,0.4); margin-top: 3px;
+  }
+
+  @media (max-width: 768px) {
+    .ev-featured-banner { grid-template-columns: 1fr; }
+    .ev-feat-right { min-height: 200px; }
+    .ev-feat-emoji-wrap { font-size: 6rem; }
+    .ev-feat-left { padding: 36px 28px; }
+  }
+
+  /* ══════════════════════════════
+     EVENTS GRID SECTION
+  ══════════════════════════════ */
+  .ev-grid-section {
+    padding: 20px 6vw 80px;
+    position: relative; z-index: 1;
+  }
+  .ev-section-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 32px;
+  }
+  .ev-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 800; color: var(--white);
+  }
+  .ev-section-count {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    padding: 3px 12px; border-radius: 50px;
+  }
+
+  /* Event cards grid */
+  .ev-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 22px;
+  }
+
+  .ev-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex; flex-direction: column;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+  .ev-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(242,101,34,0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .ev-card-hidden { display: none !important; }
+
+  /* Card top / visual area */
+  .ev-card-top {
+    position: relative; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; overflow: hidden;
+    flex-shrink: 0;
+  }
+  .ev-card-top.comp   { background: linear-gradient(135deg, #0f2672, #1C3FA8); }
+  .ev-card-top.conf   { background: linear-gradient(135deg, #7c2d12, #c2410c); }
+  .ev-card-top.cult   { background: linear-gradient(135deg, #4a1d96, #7c3aed); }
+  .ev-card-top.atl    { background: linear-gradient(135deg, #064e3b, #059669); }
+  .ev-card-top.social { background: linear-gradient(135deg, #831843, #be185d); }
+
+  .ev-card-tag {
+    position: absolute; top: 14px; left: 14px;
+    font-size: 0.6rem; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 50px;
+    backdrop-filter: blur(8px);
+  }
+  .ev-card-tag.comp   { background: rgba(28,63,168,0.7); color: #93c5fd; border: 1px solid rgba(147,197,253,0.25); }
+  .ev-card-tag.conf   { background: rgba(194,65,12,0.7); color: #fed7aa; border: 1px solid rgba(254,215,170,0.25); }
+  .ev-card-tag.cult   { background: rgba(124,58,237,0.7); color: #c4b5fd; border: 1px solid rgba(196,181,253,0.25); }
+  .ev-card-tag.atl    { background: rgba(5,150,105,0.7); color: #6ee7b7; border: 1px solid rgba(110,231,183,0.25); }
+  .ev-card-tag.social { background: rgba(190,24,93,0.7); color: #fbcfe8; border: 1px solid rgba(251,207,232,0.25); }
+
+  .ev-card-date-badge {
+    position: absolute; top: 14px; right: 14px;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; padding: 6px 10px;
+    text-align: center; min-width: 44px;
+  }
+  .ev-card-date-badge .day {
+    font-family: 'Syne', sans-serif; font-size: 1.3rem;
+    font-weight: 800; line-height: 1; color: var(--white);
+  }
+  .ev-card-date-badge .month {
+    font-size: 0.55rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--orange);
+  }
+
+  .ev-card-status {
+    position: absolute; bottom: 14px; right: 14px;
+    font-size: 0.58rem; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; padding: 3px 10px; border-radius: 50px;
+  }
+  .ev-card-status.open   { background: rgba(16,185,129,0.25); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+  .ev-card-status.soon   { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+  .ev-card-status.closed { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.25); }
+
+  /* Card body */
+  .ev-card-body {
+    padding: 24px 24px 20px;
+    display: flex; flex-direction: column;
+    flex: 1; gap: 10px;
+  }
+  .ev-card-body h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 800;
+    line-height: 1.3; color: var(--white);
+  }
+  .ev-card-body p {
+    font-size: 0.82rem; color: rgba(255,255,255,0.45);
+    line-height: 1.6; font-weight: 300;
+  }
+  .ev-card-meta {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+  .ev-card-meta-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 0.74rem; color: rgba(255,255,255,0.42);
+  }
+  .ev-card-meta-item i { font-size: 0.68rem; color: var(--orange); }
+  .ev-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .ev-card-participants {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ev-card-avatars {
+    display: flex;
+  }
+  .ev-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--dark);
+    background: var(--blue-mid);
+    font-size: 0.6rem; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700;
+    margin-right: -8px; overflow: hidden;
+  }
+  .ev-avatar:nth-child(2) { background: var(--orange); }
+  .ev-avatar:nth-child(3) { background: #7c3aed; }
+  .ev-card-inscrits {
+    font-size: 0.74rem; color: rgba(255,255,255,0.45);
+    padding-left: 14px;
+  }
+  .ev-card-inscrits strong { color: var(--white); font-weight: 700; }
+  .ev-card-arrow {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(242,101,34,0.1); border: 1px solid rgba(242,101,34,0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--orange); font-size: 1rem;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .ev-card:hover .ev-card-arrow { background: var(--orange); color: #fff; transform: translateX(3px); }
+
+  /* ══════════════════════════════
+     HOW IT WORKS
+  ══════════════════════════════ */
+  #how {
+    background: rgba(255,255,255,0.015);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ══════════════════════════════
+     CTA SECTION
+  ══════════════════════════════ */
+  .ev-cta {
+    margin: 0 6vw 80px;
+    position: relative; z-index: 1;
+    border-radius: 28px; overflow: hidden;
+    background: linear-gradient(135deg, #0a1640 0%, #111b40 100%);
+    border: 1px solid rgba(43,82,208,0.35);
+    padding: 64px 60px;
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 40px;
+    flex-wrap: wrap;
+  }
+  .ev-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 0% 50%, rgba(242,101,34,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 100% 50%, rgba(43,82,208,0.28) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .ev-cta-text { position: relative; z-index: 1; }
+  .ev-cta-text h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -1px; margin-bottom: 12px;
+  }
+  .ev-cta-text p {
+    font-size: 0.92rem; color: rgba(255,255,255,0.52);
+    line-height: 1.7; font-weight: 300; max-width: 440px;
+  }
+  .ev-cta-actions { display: flex; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+
+  /* ══════════════════════════════
+     EMPTY STATE
+  ══════════════════════════════ */
+  .ev-empty {
+    text-align: center; padding: 80px 20px;
+    display: none;
+  }
+  .ev-empty.visible { display: block; }
+  .ev-empty-icon { font-size: 4rem; margin-bottom: 20px; opacity: 0.5; }
+  .ev-empty h3 {
+    font-family: 'Syne', sans-serif; font-size: 1.3rem;
+    font-weight: 800; margin-bottom: 10px; color: var(--white);
+  }
+  .ev-empty p { font-size: 0.88rem; color: rgba(255,255,255,0.4); }
+
+  /* Reveal animation */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .ev-controls { top: 65px; }
+    .ev-cta { padding: 40px 28px; }
+    .ev-cards-grid { grid-template-columns: 1fr; }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     NAV
+══════════════════════════════ -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="logo.png" alt="IsitcEVENT Logo"/>
+    <span>Isitc<em>EVENT</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="evenement.html" class="nav-active">Événements</a></li>
+    <li><a href="clubs.html">Clubs</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="calendrier.html">Calendrier</a></li>
+    <li><a href="auth-modal.html" class="btn-nav">Se connecter</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════
+     PAGE HERO
+══════════════════════════════ -->
+<section class="ev-hero" style="text-align: center;">
+  <div class="ev-hero-bg"></div>
+  <div class="ev-orb ev-orb-1"></div>
+  <div class="ev-orb ev-orb-2"></div>
+
+  <div class="ev-hero-inner" style="text-align: center;">
+    <div class="ev-hero-badge">Agenda ISITCOM 2025</div>
+    <h1 class="ev-hero-title">
+      Tous les<br/>
+      <span class="accent">événements</span><br/>
+      en un seul endroit
+    </h1>
+    <p class="ev-hero-sub">
+      Compétitions, conférences, ateliers, clubs et journées culturelles — découvrez l'agenda complet de votre faculté et inscrivez-vous en un clic.
+    </p>
+    <div class="ev-hero-actions"  style="text-align: center;">
+      <a href="#ev-grid" class="btn-primary">
+        Explorer les événements
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="calendrier.html" class="btn-secondary">Voir le calendrier</a>
+    </div>
+  </div>
+
+  <!-- Stat pills (floating right) -->
+  <!--<div class="ev-stats-strip">
+    <div class="ev-stat-pill">
+    <div class="ev-stat-icon orange">🏆</div>
+      <div>
+        <div class="ev-stat-num">24</div>
+        <div class="ev-stat-label">Événements actifs</div>
+      </div>
+    </div>
+    <div class="ev-stat-pill">
+      <div class="ev-stat-icon blue">👥</div>
+      <div>
+        <div class="ev-stat-num">1 200+</div>
+        <div class="ev-stat-label">Participants inscrits</div>
+      </div>
+    </div>
+    <div class="ev-stat-pill">
+      <div class="ev-stat-icon purple">🏛️</div>
+      <div>
+        <div class="ev-stat-num">18</div>
+        <div class="ev-stat-label">Clubs organisateurs</div>
+      </div>
+    </div>
+  </div>-->
+</section>
+
+<!-- ══════════════════════════════
+     SEARCH & FILTER BAR
+══════════════════════════════ -->
+<div class="ev-controls" id="ev-controls">
+  <div class="ev-search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" id="evSearch" placeholder="Rechercher un événement…" oninput="filterEvents()"/>
+  </div>
+  <div class="ev-filter-tabs">
+    <button class="ev-filter-tab active" data-cat="all"        onclick="setFilter(this,'all')">Tous</button>
+    <button class="ev-filter-tab"        data-cat="competition" onclick="setFilter(this,'competition')">Compétitions</button>
+    <button class="ev-filter-tab"        data-cat="conference"  onclick="setFilter(this,'conference')">Conférences</button>
+    <button class="ev-filter-tab"        data-cat="culturel"    onclick="setFilter(this,'culturel')">Culturel</button>
+    <button class="ev-filter-tab"        data-cat="atelier"     onclick="setFilter(this,'atelier')">Ateliers</button>
+    <button class="ev-filter-tab"        data-cat="social"      onclick="setFilter(this,'social')">Social</button>
+  </div>
+  <!--<select class="ev-sort" onchange="sortEvents(this.value)">
+    <option value="date">Trier par date</option>
+    <option value="pop">Trier par popularité</option>
+    <option value="name">Trier par nom</option>
+  </select>-->
+  <div class="ev-count">Total : <span id="evCount">8</span> événements</div>
+</div>
+
+<!-- ══════════════════════════════
+     ÉVÉNEMENT À LA UNE
+══════════════════════════════ -->
+<div class="ev-featured-section" id="ev-featured">
+  <div class="ev-featured-label">
+    <span>⭐ À la une</span>
+  </div>
+  <div class="ev-featured-banner reveal">
+    <div class="ev-feat-bg"></div>
+    <!-- Left -->
+    <div class="ev-feat-left">
+      <div class="ev-feat-tag">🔴 Inscription ouverte · Compétition</div>
+      <h2 class="ev-feat-title">Hackathon ISITCOM<br/><span style="color:var(--orange)">2025</span></h2>
+      <p class="ev-feat-desc">48 heures de code, de créativité et de collaboration pour résoudre des défis réels du secteur IT. Formez votre équipe et relevez le défi ultime de l'année.</p>
+      <div class="ev-feat-meta">
+        <div class="ev-feat-meta-item"><i class="fa-regular fa-calendar"></i> 15 Avril 2025</div>
+        <div class="ev-feat-meta-item"><i class="fa-solid fa-location-dot"></i> ISITCOM, Sousse</div>
+        <div class="ev-feat-meta-item"><i class="fa-solid fa-users"></i> 87 / 120 inscrits</div>
+        <div class="ev-feat-meta-item"><i class="fa-solid fa-clock"></i> 48h</div>
+      </div>
+      <div class="ev-feat-actions">
+        <a href="auth-modal.html" class="btn-primary" style="font-size:0.88rem;padding:12px 26px;">
+          S'inscrire maintenant
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+    <!-- Right -->
+    <div class="ev-feat-right">
+      <div class="ev-feat-ring ev-feat-ring-1"></div>
+      <div class="ev-feat-ring ev-feat-ring-2"></div>
+      <div class="ev-feat-ring ev-feat-ring-3"></div>
+      <div class="ev-feat-emoji-wrap">⚡</div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     EVENTS GRID
+══════════════════════════════ -->
+<div class="ev-grid-section" id="ev-grid">
+  <div class="ev-section-header">
+    <div class="ev-section-title">Tous les événements</div>
+    <div class="ev-section-count" id="evSectionCount">8 événements</div>
+  </div>
+
+  <div class="ev-cards-grid" id="evCardsGrid">
+
+    <!-- Card 1 – Hackathon -->
+    <div class="ev-card reveal" data-cat="competition" data-name="Hackathon ISITCOM 2025" data-date="20250415" data-pop="87">
+      <div class="ev-card-top comp">
+        <span class="ev-card-tag comp">Compétition</span>
+        <div class="ev-card-date-badge"><div class="day">15</div><div class="month">AVR</div></div>
+        <span class="ev-card-status open">● Ouvert</span>
+        ⚡
+      </div>
+      <div class="ev-card-body">
+        <h3>Hackathon ISITCOM 2025</h3>
+        <p>48h de code, de créativité et de collaboration pour résoudre des défis réels du secteur IT.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> ISITCOM, Sousse</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-clock"></i> 48 heures</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-trophy"></i> Prix : 1 000 DT</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">A</div>
+            <div class="ev-avatar">S</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>87</strong> inscrits</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Card 2 – Talk IA -->
+    <div class="ev-card reveal" data-cat="conference" data-name="Talk Intelligence Artificielle Futur Travail" data-date="20250422" data-pop="210">
+      <div class="ev-card-top conf">
+        <span class="ev-card-tag conf">Conférence</span>
+        <div class="ev-card-date-badge"><div class="day">22</div><div class="month">AVR</div></div>
+        <span class="ev-card-status open">● Ouvert</span>
+        🎤
+      </div>
+      <div class="ev-card-body">
+        <h3>Talk : Intelligence Artificielle &amp; Futur du Travail</h3>
+        <p>Des experts de l'industrie partagent leur vision sur l'IA et ses impacts sur les métiers de demain.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> Amphithéâtre A</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-clock"></i> 14h00 – 17h00</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-microphone"></i> 3 conférenciers</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">M</div>
+            <div class="ev-avatar">Y</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>210</strong> inscrits</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Card 3 – Journée Culturelle -->
+    <div class="ev-card reveal" data-cat="culturel" data-name="Journée Culturelle Intégration" data-date="20250503" data-pop="340">
+      <div class="ev-card-top cult">
+        <span class="ev-card-tag cult">Culturel</span>
+        <div class="ev-card-date-badge"><div class="day">03</div><div class="month">MAI</div></div>
+        <span class="ev-card-status open">● Ouvert</span>
+        🎭
+      </div>
+      <div class="ev-card-body">
+        <h3>Journée Culturelle &amp; Intégration</h3>
+        <p>Musique, théâtre, expositions artistiques et stands des clubs — une journée pour se retrouver.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> Campus ISITCOM</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-clock"></i> Journée complète</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-palette"></i> 12 stands clubs</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">L</div>
+            <div class="ev-avatar">R</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>340</strong> inscrits</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Card 4 – Workshop IA -->
+    <div class="ev-card reveal" data-cat="atelier" data-name="Workshop IA Machine Learning" data-date="20250510" data-pop="65">
+      <div class="ev-card-top atl">
+        <span class="ev-card-tag atl">Atelier</span>
+        <div class="ev-card-date-badge"><div class="day">10</div><div class="month">MAI</div></div>
+        <span class="ev-card-status soon">⏳ Bientôt</span>
+        💻
+      </div>
+      <div class="ev-card-body">
+        <h3>Workshop IA &amp; Machine Learning</h3>
+        <p>Initiez-vous au Machine Learning avec Python. Hands-on : entraînement de modèles, visualisation des données, cas concrets.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> Salle Informatique B2</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-clock"></i> 09h00 – 17h00</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-users"></i> 30 places max</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">K</div>
+            <div class="ev-avatar">N</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>65</strong> inscrits</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Card 5 – Nuit de l'Info 2025 -->
+    <div class="ev-card reveal" data-cat="competition" data-name="Nuit Info ISITCOM 2025" data-date="20251204" data-pop="450">
+      <div class="ev-card-top comp">
+        <span class="ev-card-tag comp">Compétition</span>
+        <div class="ev-card-date-badge"><div class="day">04</div><div class="month">DÉC</div></div>
+        <span class="ev-card-status soon">⏳ Bientôt</span>
+        🌙
+      </div>
+      <div class="ev-card-body">
+        <h3>La Nuit de l'Info ISITCOM 2025</h3>
+        <p>19ème édition — le serious-game ultime où des milliers d'étudiants relèvent un défi technologique en une seule nuit.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> ISITCOM, Sousse</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-clock"></i> 16h39 → 08h04</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-moon"></i> 19ème édition</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">H</div>
+            <div class="ev-avatar">F</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>450</strong> inscrits</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Card 6 – Qoffa Ramadan -->
+    <div class="ev-card reveal" data-cat="social" data-name="Qoffa Ramadan Croissant Rouge" data-date="20250320" data-pop="120">
+      <div class="ev-card-top social">
+        <span class="ev-card-tag social">Social</span>
+        <div class="ev-card-date-badge"><div class="day">20</div><div class="month">MAR</div></div>
+        <span class="ev-card-status closed">✕ Terminé</span>
+        ❤️
+      </div>
+      <div class="ev-card-body">
+        <h3>Qoffa Ramadan – Croissant Rouge</h3>
+        <p>Collecte de paniers alimentaires pour les familles dans le besoin durant le mois de Ramadan. Organisé en partenariat avec le Croissant Rouge Tunisien.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> ISITCOM &amp; Sousse</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-heart"></i> Action solidaire</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-box"></i> 80 paniers collectés</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">I</div>
+            <div class="ev-avatar">A</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>120</strong> participants</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Card 7 – Green Health Challenge -->
+    <div class="ev-card reveal" data-cat="competition" data-name="Green Health Challenge ISITCOM" data-date="20250926" data-pop="180">
+      <div class="ev-card-top atl">
+        <span class="ev-card-tag atl">Défi &amp; Santé</span>
+        <div class="ev-card-date-badge"><div class="day">26</div><div class="month">SEP</div></div>
+        <span class="ev-card-status soon">⏳ Bientôt</span>
+        🌿
+      </div>
+      <div class="ev-card-body">
+        <h3>Green Health Challenge</h3>
+        <p>26–27 Septembre — un hackathon dédié à la santé verte et à l'innovation technologique au service du bien-être, organisé par l'ISITCOM.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> ISITCOM, Sousse</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-clock"></i> 2 jours</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-leaf"></i> Santé &amp; Tech</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">S</div>
+            <div class="ev-avatar">B</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>180</strong> inscrits</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- Card 8 – LametCom -->
+    <div class="ev-card reveal" data-cat="culturel" data-name="LametCom Journée Clubs Ramadan" data-date="20250414" data-pop="300">
+      <div class="ev-card-top cult">
+        <span class="ev-card-tag cult">Culturel</span>
+        <div class="ev-card-date-badge"><div class="day">14</div><div class="month">AVR</div></div>
+        <span class="ev-card-status open">● Ouvert</span>
+        🌙
+      </div>
+      <div class="ev-card-body">
+        <h3>LametCom – Journée des Clubs</h3>
+        <p>5ème édition de LametCom — la grande journée des clubs de l'ISITCOM pendant le Ramadan, de 17h00 à 22h30 sur le campus.</p>
+        <div class="ev-card-meta">
+          <div class="ev-card-meta-item"><i class="fa-solid fa-location-dot"></i> ISITCOM, Sousse</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-clock"></i> 17h00 – 22h30</div>
+          <div class="ev-card-meta-item"><i class="fa-solid fa-star-and-crescent"></i> Iftar &amp; Clubs</div>
+        </div>
+      </div>
+      <div class="ev-card-footer">
+        <div class="ev-card-participants">
+          <div class="ev-card-avatars">
+            <div class="ev-avatar">O</div>
+            <div class="ev-avatar">Z</div>
+            <div class="ev-avatar">+</div>
+          </div>
+          <div class="ev-card-inscrits"><strong>300</strong> inscrits</div>
+        </div>
+        <div class="ev-card-arrow">→</div>
+      </div>
+    </div>
+
+  </div><!-- /ev-cards-grid -->
+
+  <!-- Empty state -->
+  <div class="ev-empty" id="evEmpty">
+    <div class="ev-empty-icon">🔍</div>
+    <h3>Aucun événement trouvé</h3>
+    <p>Essayez un autre mot-clé ou une autre catégorie.</p>
+  </div>
+
+</div>
+
+
+
+<!-- ══════════════════════════════
+     CTA BANNER
+══════════════════════════════ -->
+<div class="ev-cta reveal">
+  <div class="ev-cta-text">
+    <h2>Participez &amp; créez<br/>de nouveaux souvenirs</h2>
+    <p>Créez votre compte gratuitement et accédez à tous les événements, ateliers et clubs de votre faculté.</p>
+  </div>
+  <div class="ev-cta-actions">
+    <a href="auth-modal.html" class="btn-white">Créer un compte</a>
+    <a href="galerie.html" class="btn-secondary">Voir la galerie →</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     FOOTER
+══════════════════════════════ -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-col">
+      <h2>Navigation</h2>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="evenement.html">Événements</a></li>
+        <li><a href="clubs.html">Clubs</a></li>
+        <li><a href="galerie.html">Galerie</a></li>
+        <li><a href="auth-modal.html">Connexion</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Retrouvez-nous</h2>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+        <p>+216 73 37 15 71<br/>+216 73 36 44 11</p>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <p>Route Principale N°1 4011,<br/>H. Sousse, SOUSSE, Tunisie</p>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-regular fa-clock"></i></div>
+        <p>08:00 – 18:00</p>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h2>ISITtCom</h2>
+      <div class="footer-iframe">
+        <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FISITCom.Officiel&tabs&width=340&height=230&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true&appId" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+      </div>
+    </div>
+  </div>
+  <hr class="footer-divider"/>
+  <div class="footer-social">
+    <a href="https://www.facebook.com/ISITCom.Officiel?locale=fr_FR" target="_blank" class="social-icon si-fb">
+      <div class="si-icon"><i class="fa-brands fa-facebook-f"></i></div>
+      <span class="si-label">Facebook</span>
+    </a>
+    <a href="https://www.linkedin.com/company/institut-sup%C3%A9rieur-d-informatique-et-des-technologies-de-communication/" target="_blank" class="social-icon si-li">
+      <div class="si-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+      <span class="si-label">LinkedIn</span>
+    </a>
+    <a href="https://www.youtube.com/@isitcom8917" target="_blank" class="social-icon si-yt">
+      <div class="si-icon"><i class="fa-brands fa-youtube"></i></div>
+      <span class="si-label">YouTube</span>
+    </a>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 <span>IsitcEVENT</span> – ISITCOM. Tous droits réservés.</p>
+    <p>Fait avec <span>♥</span> pour la communauté ISITCOM</p>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════
+     SCRIPTS
+══════════════════════════════ -->
+<script>
+  /* ── SCROLL REVEAL ── */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  /* ── FILTER / SEARCH LOGIC ── */
+  let activeFilter = 'all';
+
+  function setFilter(btn, cat) {
+    document.querySelectorAll('.ev-filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = cat;
+    filterEvents();
+  }
+
+  function filterEvents() {
+    const query = document.getElementById('evSearch').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.ev-card');
+    let visible = 0;
+
+    cards.forEach(card => {
+      const cat  = card.dataset.cat;
+      const name = card.dataset.name.toLowerCase();
+      const matchCat  = activeFilter === 'all' || cat === activeFilter;
+      const matchName = !query || name.includes(query);
+
+      if (matchCat && matchName) {
+        card.classList.remove('ev-card-hidden');
+        visible++;
+      } else {
+        card.classList.add('ev-card-hidden');
+      }
+    });
+
+    document.getElementById('evCount').textContent = visible;
+    document.getElementById('evSectionCount').textContent = visible + ' événement' + (visible !== 1 ? 's' : '');
+
+    const empty = document.getElementById('evEmpty');
+    empty.classList.toggle('visible', visible === 0);
+  }
+
+  function sortEvents(by) {
+    const grid = document.getElementById('evCardsGrid');
+    const cards = [...grid.querySelectorAll('.ev-card')];
+
+    cards.sort((a, b) => {
+      if (by === 'date') return a.dataset.date - b.dataset.date;
+      if (by === 'pop')  return b.dataset.pop  - a.dataset.pop;
+      if (by === 'name') return a.dataset.name.localeCompare(b.dataset.name, 'fr');
+      return 0;
+    });
+
+    cards.forEach(c => grid.appendChild(c));
+  }
+
+  /* ── Sticky controls offset fix on scroll ── */
+  window.addEventListener('scroll', () => {
+    const controls = document.getElementById('ev-controls');
+    controls.style.boxShadow = window.scrollY > 200
+      ? '0 4px 30px rgba(0,0,0,0.3)'
+      : 'none';
+  });
+</script>
+
+</body>
+</html>

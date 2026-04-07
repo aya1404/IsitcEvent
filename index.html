@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IsitcEVENT – ISITCOM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     NAV
+══════════════════════════════ -->
+<nav>
+  <a href="https://isitcom.rnu.tn/" target="_blank" class="nav-logo">
+    <img src="logo.png" alt="IsitcEVENT Logo"/>
+    <span>Isitc<em>EVENT</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="nav-active">Accueil</a></li>
+    <li><a href="evenement.html">Événements</a></li>
+    <li><a href="clubs.html">Clubs</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="calendrier.html">Calendrier</a></li>
+    <li><a href="auth-modal.html" >Se connecter</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════
+     HERO
+══════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+
+
+  <h1>
+    Vivez chaque<br/>
+    <span class="accent">événement</span> de votre<br/>
+    <span class="accent-blue">faculté</span> pleinement
+  </h1>
+
+  <p class="hero-sub">
+    IsitcEVENT centralise tous les événements, compétitions, ateliers et clubs
+    de l'ISITCOM. Inscrivez-vous en un clic, ne ratez plus rien.
+  </p>
+
+  <div class="hero-cta">
+    <a href="evenement.html" class="btn-primary">
+      Explorer les événements
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#how" class="btn-secondary">
+      Comment ça marche
+    </a>
+  </div>
+
+  <div class="hero-logo-wrap">
+    <a href="https://isitcom.rnu.tn/"><img src="isitcom_logo.png" alt="IsitcEVENT"/></a>
+  </div>
+</section>
+<!-- ══════════════════════════════
+     UPCOMING EVENTS
+══════════════════════════════ -->
+<section id="events">
+  <div class="events-header reveal">
+    <div>
+      <div class="section-label">Agenda</div>
+      <h2 class="section-title">Prochains<br/>événements</h2>
+    </div>
+    <a href="#" class="btn-secondary" style="border-radius:50px;padding:12px 26px;font-size:0.88rem;">Voir tout →</a>
+  </div>
+
+  <div class="events-grid">
+    <!-- Card 1 -->
+    <a href="#" class="event-card reveal">
+      <div class="event-img">
+        🏆
+        <div class="event-date-badge">📅 15 Avril 2025</div>
+        <div class="event-tag">Compétition</div>
+      </div>
+      <div class="event-body">
+        <h3>Hackathon ISITCOM 2025</h3>
+        <p>48h de code, de créativité et de collaboration pour résoudre des défis réels du secteur IT.</p>
+        <div class="event-meta">
+          <div class="event-participants">👥 <span>87</span> inscrits</div>
+          <div class="arrow-btn">→</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Card 2 -->
+    <a href="#" class="event-card reveal">
+      <div class="event-img orange">
+        🎤
+        <div class="event-date-badge">📅 22 Avril 2025</div>
+        <div class="event-tag">Conférence</div>
+      </div>
+      <div class="event-body">
+        <h3>Talk : Intelligence Artificielle & Futur du Travail</h3>
+        <p>Des experts de l'industrie partagent leur vision sur l'IA et ses impacts sur les métiers de demain.</p>
+        <div class="event-meta">
+          <div class="event-participants">👥 <span>210</span> inscrits</div>
+          <div class="arrow-btn">→</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Card 3 -->
+    <a href="#" class="event-card reveal">
+      <div class="event-img purple">
+        🎭
+        <div class="event-date-badge">📅 3 Mai 2025</div>
+        <div class="event-tag">Culturel</div>
+      </div>
+      <div class="event-body">
+        <h3>Journée Culturelle & Intégration</h3>
+        <p>Musique, théâtre, expositions artistiques et stands des clubs — une journée pour se retrouver.</p>
+        <div class="event-meta">
+          <div class="event-participants">👥 <span>340</span> inscrits</div>
+          <div class="arrow-btn">→</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>
+<!-- ══════════════════════════════
+     PAGES PREVIEW CARDS
+══════════════════════════════ -->
+<section class="pages-preview-section">
+  <div class="reveal">
+    <div class="section-label">Explorer</div>
+    <h2 class="section-title">Tout l'univers<br/>IsitcEVENT</h2>
+  </div>
+  <div class="pages-preview-grid">
+
+    <a href="clubs.html" class="preview-card reveal">
+      <div class="preview-card-icon" style="background:linear-gradient(135deg,#1C3FA8,#2B52D0);">🏛️</div>
+      <div class="preview-card-body">
+        <div class="preview-card-label">Communauté</div>
+        <h3>Clubs &amp; Associations</h3>
+        <p>Découvrez les 18 clubs actifs de l'ISITCOM — Tech, Cyber, Culture, Entrepreneuriat.</p>
+        <div class="preview-card-link">Explorer les clubs <span>→</span></div>
+      </div>
+    </a>
+
+    <a href="calendrier.html" class="preview-card reveal">
+      <div class="preview-card-icon" style="background:linear-gradient(135deg,#F26522,#d4541a);">📜</div>
+      <div class="preview-card-body">
+        <div class="preview-card-label">Calendrier</div>
+        <h3>Calendrier intelligent</h3>
+        <p>Visualisez tous les événements du campus sur un calendrier interactif. Filtrez par club ou date pour ne rien manquer</p>
+        <div class="preview-card-link">Voir la calendrier <span>→</span></div>
+      </div>
+    </a>
+
+    <a href="galerie.html" class="preview-card reveal">
+      <div class="preview-card-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">📸</div>
+      <div class="preview-card-body">
+        <div class="preview-card-label">Souvenirs</div>
+        <h3>Galerie photos</h3>
+        <p>Parcourez les instants capturés lors de nos événements, triés par catégorie.</p>
+        <div class="preview-card-link">Ouvrir la galerie <span>→</span></div>
+      </div>
+    </a>
+
+  </div>
+</section>
+ <hr>
+
+<!-- ══════════════════════════════
+     HOW IT WORKS
+══════════════════════════════ -->
+<section id="how">
+  <div class="reveal">
+    <div class="section-label">Processus</div>
+    <h2 class="section-title">S'inscrire n'a jamais<br/>été aussi simple</h2>
+  </div>
+  <br/><br/>
+  <div class="steps-grid">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">👤</div>
+      <a href="auth-modal.html" style="text-decoration: none;color: blanchedalmond;"><h3>Créez votre compte</h3></a>
+      <p>Inscrivez-vous avec votre email universitaire ISITCOM en quelques secondes.</p>
+    </div>
+   <div class="step reveal">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔍</div>
+       <a href="evenement.html" style="text-decoration: none;color: blanchedalmond;"><h3>Explorez le programme</h3></a>
+      <p>Parcourez les événements par catégorie, date ou club organisateur.</p>
+    </div></a>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div class="step-icon">✅</div>
+      <a href="auth-modal.html" style="text-decoration: none;color: blanchedalmond;"><h3>Inscrivez-vous</h3></a>
+      <p>Remplissez le formulaire en ligne et recevez une confirmation instantanée.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <div class="step-icon">🎉</div>
+      <a href="galerie.html" style="text-decoration: none;color: blanchedalmond;"><h3>Participez &amp; profitez</h3></a>
+      <p>Rejoignez l'événement et vivez pleinement la vie universitaire à l'ISITCOM.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     CTA BANNER
+══════════════════════════════ -->
+<div class="cta-banner reveal">
+  <div class="cta-text">
+    <h2>Prêt à rejoindre<br/>la communauté ISITCOM ?</h2>
+    <p>Créez votre compte gratuitement et accédez à tous les événements, ateliers et clubs de votre faculté.</p>
+  </div>
+  <div class="cta-actions">
+    <a href="auth-modal.html" class="btn-white">Créer un compte</a>
+  </div>
+</div>
+<!-- ══════════════════════════════
+     FOOTER (intégré depuis footer_isitcevent.html)
+══════════════════════════════ -->
+<footer>
+
+  <!-- ── TOP GRID ── -->
+  <div class="footer-top">
+
+    <!-- COL 1 : Propriétés -->
+    <div class="footer-col">
+      <h2>Propriétés</h2>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="clubs.html">Clubs</a></li>
+        <li><a href="evenement.html">Evénement</a></li>
+        <li><a href="galerie.html">Galerie</a></li>
+        <li><a href="auth-modal.html">Connexion</a></li>
+      </ul>
+    </div>
+
+    <!-- COL 2 : Retrouvez-nous -->
+    <div class="footer-col">
+      <h2>Retrouvez-nous</h2>
+
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+        <p>+216 73 37 15 71<br/>+216 73 36 44 11</p>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <p>Route Principale N°1 4011,<br/>H. Sousse, SOUSSE, Tunisie</p>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-regular fa-clock"></i></div>
+        <p>08:00 – 18:00</p>
+      </div>
+    </div>
+
+    <!-- COL 3 : ISITtCom iframe -->
+    <div class="footer-col">
+      <h2>ISITtCom</h2>
+      <div class="footer-iframe">
+        <iframe
+          src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FISITCom.Officiel&tabs&width=340&height=230&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true&appId"
+          scrolling="no"
+          frameborder="0"
+          allowfullscreen="true"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+        </iframe>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="footer-divider"/>
+
+  <!-- ── SOCIAL ICONS ── -->
+  <div class="footer-social">
+
+    <!-- Facebook -->
+    <a href="https://www.facebook.com/ISITCom.Officiel?locale=fr_FR"
+       target="_blank" class="social-icon si-fb" title="Facebook">
+      <div class="si-icon"><i class="fa-brands fa-facebook-f"></i></div>
+      <span class="si-label">Facebook</span>
+    </a>
+
+    <!-- LinkedIn -->
+    <a href="https://www.linkedin.com/company/institut-sup%C3%A9rieur-d-informatique-et-des-technologies-de-communication/"
+       target="_blank" class="social-icon si-li" title="LinkedIn">
+      <div class="si-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+      <span class="si-label">LinkedIn</span>
+    </a>
+
+    <!-- YouTube -->
+    <a href="https://www.youtube.com/@isitcom8917"
+       target="_blank" class="social-icon si-yt" title="YouTube">
+      <div class="si-icon"><i class="fa-brands fa-youtube"></i></div>
+      <span class="si-label">YouTube</span>
+    </a>
+
+  </div>
+
+  <!-- ── BOTTOM BAR ── -->
+  <div class="footer-bottom">
+    <p>© 2025 <span>IsitcEVENT</span> – ISITCOM. Tous droits réservés.</p>
+    <p>Fait avec <span>♥</span> pour la communauté ISITCOM</p>
+  </div>
+
+</footer>
+
+<!-- ══════════════════════════════
+     SCROLL REVEAL SCRIPT
+══════════════════════════════ -->
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

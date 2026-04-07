@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Organisateur – IsitcEVENT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="dashboard-organisateur.css">
+</head>
+<body>
+
+<!-- ════════════════════════════ SIDEBAR ════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <div><img src="logo.png" alt="IsitcEVENT Logo"/></div>
+    <div class="sidebar-logo-text">Isitc<em>EVENT</em></div>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarInitials">AM</div>
+    <div class="user-info">
+      <div class="user-name" id="sidebarName">Ahmed Maalej</div>
+      <div class="user-role">Organisateur</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item active" onclick="showPage('dashboard',this)">
+      <i class="fa-solid fa-house"></i> Tableau de bord
+    </a>
+    <a class="nav-item" onclick="showPage('events',this)">
+      <i class="fa-solid fa-calendar-days"></i> Mes événements
+      <span class="nav-badge" id="badge-events">3</span>
+    </a>
+    <a class="nav-item" onclick="showPage('checkin',this)">
+      <i class="fa-solid fa-clipboard-check"></i> Check-in inscrits
+      <span class="nav-badge" id="badge-checkin">47</span>
+    </a>
+    <div class="nav-section-label">Contenu</div>
+    <a class="nav-item" onclick="showPage('gallery',this)">
+      <i class="fa-solid fa-images"></i> Galerie photos
+    </a>
+    <div class="nav-section-label">Compte</div>
+    <a class="nav-item" onclick="showPage('profile',this)">
+      <i class="fa-solid fa-user"></i> Mon profil
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="index.html" class="logout-btn">
+      <i class="fa-solid fa-arrow-right-from-bracket"></i> Se déconnecter
+    </a>
+  </div>
+</aside>
+
+<!-- ════════════════════════════ MAIN ════════════════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Tableau de <span>bord</span></div>
+    <div class="topbar-right">
+      <div class="notif-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="topbar-avatar" id="topbarAvatar">AM</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ════ PAGE : DASHBOARD ════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-head">
+        <div class="page-head-text">
+          <h2>Bonjour, <span style="color:var(--orange)" id="greetName">Ahmed</span> 👋</h2>
+          <p>Voici un résumé de votre activité sur IsitcEVENT</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card sc-orange">
+          <div class="stat-icon si-orange"><i class="fa-solid fa-calendar-days" style="color:var(--orange)"></i></div>
+          <div class="stat-val">3</div>
+          <div class="stat-label">Événements créés</div>
+          <span class="stat-trend trend-up">+1 ce mois</span>
+        </div>
+        <div class="stat-card sc-green">
+          <div class="stat-icon si-green"><i class="fa-solid fa-circle-check" style="color:var(--success)"></i></div>
+          <div class="stat-val">1</div>
+          <div class="stat-label">Événements validés</div>
+        </div>
+        <div class="stat-card sc-yellow">
+          <div class="stat-icon si-yellow"><i class="fa-solid fa-clock" style="color:var(--warning)"></i></div>
+          <div class="stat-val">2</div>
+          <div class="stat-label">En attente</div>
+        </div>
+        <div class="stat-card sc-blue">
+          <div class="stat-icon si-blue"><i class="fa-solid fa-users" style="color:#6E90FF"></i></div>
+          <div class="stat-val">47</div>
+          <div class="stat-label">Inscrits total</div>
+          <span class="stat-trend trend-up">+12 cette semaine</span>
+        </div>
+      </div>
+
+      <!-- Aperçu rapide événements -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title">Mes derniers événements</span>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('events',document.querySelector('[onclick*=events]'))">Voir tout →</button>
+        </div>
+        <table>
+          <thead><tr><th>Événement</th><th>Date</th><th>Type</th><th>Inscrits</th><th>Statut</th></tr></thead>
+          <tbody id="dash-event-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAGE : ÉVÉNEMENTS ════ -->
+    <div class="page" id="page-events">
+      <div class="page-head">
+        <div class="page-head-text">
+          <h2>Mes événements</h2>
+          <p>Gérez vos événements — ajout, modification, suppression</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <i class="fa-solid fa-plus"></i> Ajouter un événement
+        </button>
+      </div>
+
+      <!-- Filtres statut -->
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm filter-status active" data-status="all" onclick="filterEvents('all',this)">Tous</button>
+        <button class="btn btn-ghost btn-sm filter-status" data-status="pending" onclick="filterEvents('pending',this)">En attente</button>
+        <button class="btn btn-ghost btn-sm filter-status" data-status="valid" onclick="filterEvents('valid',this)">Validés</button>
+        <button class="btn btn-ghost btn-sm filter-status" data-status="refused" onclick="filterEvents('refused',this)">Refusés</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title">Liste des événements</span>
+          <div class="table-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Rechercher..." oninput="searchEvents(this.value)"/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Titre</th><th>Date</th><th>Lieu</th><th>Type</th><th>Inscrits</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="events-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ PAGE : CHECK-IN ════ -->
+    <div class="page" id="page-checkin">
+      <div class="page-head">
+        <div class="page-head-text">
+          <h2>Check-in inscrits</h2>
+          <p>Liste des participants inscrits à vos événements validés</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <select id="checkin-event-select" style="border-radius:10px;padding:9px 14px;font-size:0.82rem;">
+            <option value="1">Conférence IA & Travail (14 Avr)</option>
+            <option value="2">Hackathon ISITCOM (15 Avr)</option>
+          </select>
+          <button class="btn btn-ghost btn-sm"><i class="fa-solid fa-download"></i> Exporter</button>
+        </div>
+      </div>
+
+      <!-- Stats check-in -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;">
+        <div class="stat-card sc-blue" style="padding:16px 18px;">
+          <div class="stat-val" style="font-size:1.4rem;">47</div><div class="stat-label">Total inscrits</div>
+        </div>
+        <div class="stat-card sc-green" style="padding:16px 18px;">
+          <div class="stat-val" style="font-size:1.4rem;color:var(--success)">12</div><div class="stat-label">Présents ✓</div>
+        </div>
+        <div class="stat-card sc-yellow" style="padding:16px 18px;">
+          <div class="stat-val" style="font-size:1.4rem;color:var(--warning)">35</div><div class="stat-label">En attente</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title">Participants</span>
+          <div class="table-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Rechercher un participant..."/>
+          </div>
+        </div>
+        <div style="padding:0 8px;" id="checkin-list"></div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE : GALERIE ════ -->
+    <div class="page" id="page-gallery">
+      <div class="page-head">
+        <div class="page-head-text">
+          <h2>Galerie photos</h2>
+          <p>Ajoutez des photos à la galerie publique ISITCOM</p>
+        </div>
+      </div>
+
+      <div class="table-card" style="padding:24px;margin-bottom:22px;">
+        <h3 style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:16px;">Associer à un événement</h3>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>Événement concerné</label>
+          <select>
+            <option>Conférence IA & Travail — 14 Avr 2025</option>
+            <option>Hackathon ISITCOM — 15 Avr 2025</option>
+          </select>
+        </div>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <p>Glissez vos photos ici ou <span>cliquez pour parcourir</span></p>
+          <p style="font-size:0.72rem;margin-top:6px;color:rgba(255,255,255,0.2)">JPG, PNG — max 5 Mo par fichier</p>
+          <input type="file" id="fileInput" multiple accept="image/*" style="display:none" onchange="handleFiles(this.files)"/>
+        </div>
+        <div class="upload-preview" id="previewGrid"></div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('previewGrid').innerHTML=''">Effacer tout</button>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Photos ajoutées à la galerie !','📸')">
+            <i class="fa-solid fa-upload"></i> Publier dans la galerie
+          </button>
+        </div>
+      </div>
+
+      <!-- Photos publiées -->
+      <div class="table-card" style="padding:20px;">
+        <h3 style="font-family:'Syne',sans-serif;font-size:0.92rem;font-weight:700;margin-bottom:16px;">Mes photos publiées</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;" id="published-gallery">
+          <!-- Faux thumbnails -->
+          <div class="upload-thumb" style="background:linear-gradient(135deg,var(--blue-deep),var(--blue-mid))">📸<div class="remove-thumb" onclick="this.parentElement.remove()">✕</div></div>
+          <div class="upload-thumb" style="background:linear-gradient(135deg,#7a2a0a,var(--orange))">🎓<div class="remove-thumb" onclick="this.parentElement.remove()">✕</div></div>
+          <div class="upload-thumb" style="background:linear-gradient(135deg,#1a0d50,#5b3bcc)">🏆<div class="remove-thumb" onclick="this.parentElement.remove()">✕</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE : PROFIL ════ -->
+    <div class="page" id="page-profile">
+      <div class="page-head">
+        <div class="page-head-text">
+          <h2>Mon profil</h2>
+          <p>Gérez vos informations personnelles</p>
+        </div>
+      </div>
+      <div class="table-card" style="padding:28px;max-width:560px;">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;">
+          <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#d4541a);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;">AM</div>
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;">Ahmed Maalej</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">ahmed.maalej@isitcom.tn</div>
+            <span class="badge badge-valid" style="margin-top:6px;">Organisateur</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Prénom</label><input type="text" value="Ahmed"/></div>
+          <div class="form-group"><label>Nom</label><input type="text" value="Maalej"/></div>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" value="ahmed.maalej@isitcom.tn"/></div>
+        <div class="form-group"><label>Téléphone</label><input type="text" value="+216 99 123 456"/></div>
+        <button class="btn btn-primary" onclick="showToast('Profil mis à jour !','✅')"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ════════════════════════ MODAL AJOUT/ÉDITION ÉVÉNEMENT ════════════════════════ -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Ajouter un événement</h3>
+      <button class="modal-close" onclick="closeModal('eventModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Titre *</label><input type="text" id="ev-title" placeholder="Titre de l'événement"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Type *</label>
+          <select id="ev-type">
+            <option value="conference">Conférence</option>
+            <option value="atelier">Atelier</option>
+            <option value="culture">Culturel</option>
+            <option value="sport">Sport / Compétition</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Date *</label><input type="date" id="ev-date"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Heure début</label><input type="time" id="ev-time" value="09:00"/></div>
+        <div class="form-group"><label>Capacité max</label><input type="number" id="ev-cap" placeholder="100"/></div>
+      </div>
+      <div class="form-group"><label>Lieu *</label><input type="text" id="ev-lieu" placeholder="Amphithéâtre A, Bâtiment..."/></div>
+      <div class="form-group"><label>Description</label><textarea id="ev-desc" placeholder="Décrivez l'objectif et le programme..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('eventModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEvent()"><i class="fa-solid fa-floppy-disk"></i> Soumettre</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirmation suppression -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>Supprimer l'événement</h3>
+      <button class="modal-close" onclick="closeModal('deleteModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:10px 0 20px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🗑️</div>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.6;">Êtes-vous sûr de vouloir supprimer <strong id="deleteEventName" style="color:var(--white)"></strong> ? Cette action est irréversible.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('deleteModal')">Annuler</button>
+      <button class="btn btn-danger" onclick="confirmDelete()"><i class="fa-solid fa-trash"></i> Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<script>
+/* ════ DONNÉES ════ */
+const USER = JSON.parse(localStorage.getItem('isitc_user') || '{"name":"Ahmed Maalej","role":"organisateur"}');
+
+let events = [
+  { id:1, title:'Conférence IA & Travail', date:'2025-04-14', lieu:'Amphi A', type:'conference', inscrits:47, status:'valid' },
+  { id:2, title:'Atelier Design Thinking', date:'2025-04-18', lieu:'Salle B12', type:'atelier', inscrits:22, status:'pending' },
+  { id:3, title:'Hackathon ISITCOM',       date:'2025-05-15', lieu:'Hall Technique', type:'conference', inscrits:87, status:'pending' },
+];
+
+const participants = [
+  {name:'Sana Ben Ali',    email:'sana.benali@isitcom.tn',   present:true},
+  {name:'Karim Trabelsi',  email:'karim.t@isitcom.tn',        present:false},
+  {name:'Yasmine Haddad',  email:'yasmine.h@isitcom.tn',      present:true},
+  {name:'Mohamed Slim',    email:'m.slim@isitcom.tn',         present:false},
+  {name:'Rania Belhaj',    email:'rania.bh@isitcom.tn',       present:false},
+  {name:'Amine Souissi',   email:'amine.s@isitcom.tn',        present:true},
+  {name:'Nour Ben Salah',  email:'nour.bs@isitcom.tn',        present:false},
+  {name:'Fares Khalil',    email:'fares.k@isitcom.tn',        present:true},
+];
+
+/* ════ INIT ════ */
+(function init() {
+  const name = USER.name || 'Ahmed Maalej';
+  const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebarName').textContent = name;
+  document.getElementById('sidebarInitials').textContent = initials;
+  document.getElementById('topbarAvatar').textContent = initials;
+  document.getElementById('greetName').textContent = name.split(' ')[0];
+  renderDashboard();
+  renderEventsTable(events);
+  renderCheckin();
+})();
+
+/* ════ NAVIGATION ════ */
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles = {dashboard:'Tableau de <span>bord</span>',events:'Mes <span>événements</span>',checkin:'Check-in <span>inscrits</span>',gallery:'<span>Galerie</span> photos',profile:'Mon <span>profil</span>'};
+  document.getElementById('topbarTitle').innerHTML = titles[id]||id;
+}
+
+/* ════ DASHBOARD ════ */
+function renderDashboard() {
+  const tbody = document.getElementById('dash-event-rows');
+  tbody.innerHTML = events.map(e=>`
+    <tr>
+      <td><strong>${e.title}</strong></td>
+      <td style="color:var(--text-muted)">${formatDate(e.date)}</td>
+      <td>${typeBadge(e.type)}</td>
+      <td><i class="fa-solid fa-users" style="color:var(--orange);margin-right:5px"></i>${e.inscrits}</td>
+      <td>${statusBadge(e.status)}</td>
+    </tr>`).join('');
+}
+
+/* ════ ÉVÉNEMENTS TABLE ════ */
+let currentFilter='all', currentSearch='', editingId=null, deletingId=null;
+
+function renderEventsTable(data) {
+  const tbody = document.getElementById('events-table-body');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><i class="fa-regular fa-calendar-xmark"></i><p>Aucun événement trouvé</p></div></td></tr>`;return;}
+  tbody.innerHTML = data.map(e=>`
+    <tr>
+      <td><strong>${e.title}</strong></td>
+      <td style="color:var(--text-muted)">${formatDate(e.date)}</td>
+      <td style="color:var(--text-muted)">${e.lieu}</td>
+      <td>${typeBadge(e.type)}</td>
+      <td><i class="fa-solid fa-users" style="color:var(--orange);margin-right:5px"></i>${e.inscrits}</td>
+      <td>${statusBadge(e.status)}</td>
+      <td>
+        <div class="actions-cell">
+          ${e.status!=='valid'?`<button class="btn btn-ghost btn-sm" onclick="openEditModal(${e.id})"><i class="fa-solid fa-pen"></i></button>`:''}
+          <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${e.id},'${e.title}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterEvents(status, btn) {
+  currentFilter=status;
+  document.querySelectorAll('.filter-status').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+function searchEvents(val){currentSearch=val;applyFilters();}
+function applyFilters(){
+  let filtered=events;
+  if(currentFilter!=='all') filtered=filtered.filter(e=>e.status===currentFilter);
+  if(currentSearch) filtered=filtered.filter(e=>e.title.toLowerCase().includes(currentSearch.toLowerCase()));
+  renderEventsTable(filtered);
+}
+
+/* ════ MODAL ÉVÉNEMENT ════ */
+function openAddModal(){editingId=null;document.getElementById('modalTitle').textContent='Ajouter un événement';clearForm();openModal('eventModal');}
+function openEditModal(id){
+  editingId=id;
+  const e=events.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent='Modifier l\'événement';
+  document.getElementById('ev-title').value=e.title;
+  document.getElementById('ev-date').value=e.date;
+  document.getElementById('ev-lieu').value=e.lieu;
+  document.getElementById('ev-type').value=e.type;
+  openModal('eventModal');
+}
+function clearForm(){['ev-title','ev-date','ev-lieu','ev-desc'].forEach(id=>document.getElementById(id).value='');document.getElementById('ev-cap').value='';}
+function saveEvent(){
+  const title=document.getElementById('ev-title').value.trim();
+  const date=document.getElementById('ev-date').value;
+  const lieu=document.getElementById('ev-lieu').value.trim();
+  if(!title||!date||!lieu){showToast('Remplissez les champs obligatoires *','⚠️');return;}
+  if(editingId){
+    const e=events.find(x=>x.id===editingId);
+    e.title=title;e.date=date;e.lieu=lieu;e.type=document.getElementById('ev-type').value;
+    showToast('Événement modifié avec succès !','✅');
+  } else {
+    events.push({id:Date.now(),title,date,lieu,type:document.getElementById('ev-type').value,inscrits:0,status:'pending'});
+    document.getElementById('badge-events').textContent=events.length;
+    showToast('Événement soumis pour validation !','📋');
+  }
+  closeModal('eventModal');applyFilters();renderDashboard();
+}
+
+/* ════ SUPPRESSION ════ */
+function openDeleteModal(id,name){deletingId=id;document.getElementById('deleteEventName').textContent=name;openModal('deleteModal');}
+function confirmDelete(){events=events.filter(e=>e.id!==deletingId);closeModal('deleteModal');applyFilters();renderDashboard();showToast('Événement supprimé','🗑️');}
+
+/* ════ CHECK-IN ════ */
+function renderCheckin(){
+  const list=document.getElementById('checkin-list');
+  list.innerHTML=participants.map((p,i)=>`
+    <div class="checkin-item">
+      <div class="checkin-avatar">${p.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div class="checkin-info">
+        <div class="checkin-name">${p.name}</div>
+        <div class="checkin-email">${p.email}</div>
+      </div>
+      <label class="checkin-toggle">
+        <input type="checkbox" ${p.present?'checked':''} onchange="togglePresence(${i})"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>`).join('');
+}
+function togglePresence(i){participants[i].present=!participants[i].present;}
+
+/* ════ GALERIE ════ */
+function handleFiles(files){
+  const grid=document.getElementById('previewGrid');
+  Array.from(files).forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const div=document.createElement('div');div.className='upload-thumb';
+      div.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:10px"/><div class="remove-thumb" onclick="this.parentElement.remove()">✕</div>`;
+      div.style.position='relative';
+      grid.appendChild(div);
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+// Drag & drop
+const zone=document.getElementById('uploadZone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.style.borderColor='var(--orange)';});
+zone.addEventListener('dragleave',()=>zone.style.borderColor='var(--border)');
+zone.addEventListener('drop',e=>{e.preventDefault();zone.style.borderColor='var(--border)';handleFiles(e.dataTransfer.files);});
+
+/* ════ UTILITAIRES ════ */
+function formatDate(d){const dt=new Date(d);return dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});}
+function statusBadge(s){const m={pending:['badge-pending','En attente'],valid:['badge-valid','Validé'],refused:['badge-refused','Refusé']};const[c,l]=m[s]||['badge-pending','?'];return`<span class="badge ${c}">${l}</span>`;}
+function typeBadge(t){const m={conference:['tb-orange','Conférence'],atelier:['tb-blue','Atelier'],culture:['tb-purple','Culture'],sport:['tb-green','Sport']};const[c,l]=m[t]||['tb-orange',t];return`<span class="type-badge ${c}">${l}</span>`;}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function showToast(msg,icon='✅'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-icon').textContent=icon;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// Fermer modal au clic overlay
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+</script>
+</body>
+</html>

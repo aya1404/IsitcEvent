@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calendrier – IsitcEVENT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+  /* ══════════════════════════════
+     PAGE HERO (même pattern que clubs.html)
+  ══════════════════════════════ */
+  .page-hero {
+    position: relative; min-height: 46vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 140px 6vw 70px; overflow: hidden; text-align: center;
+  }
+  .page-hero-inner { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+  .page-hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5.5vw, 4rem); font-weight: 800;
+    line-height: 1.05; letter-spacing: -2px; margin: 14px 0 18px;
+  }
+  .page-hero-title .accent { color: var(--orange); }
+  .page-hero-sub {
+    font-size: clamp(0.9rem, 1.8vw, 1.05rem); color: rgba(255,255,255,0.52);
+    max-width: 500px; line-height: 1.7; margin: 0 auto 36px; font-weight: 300;
+  }
+  .page-hero-stats {
+    display: inline-flex; align-items: center;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 16px; backdrop-filter: blur(14px); overflow: hidden;
+  }
+  .ph-stat { display: flex; flex-direction: column; align-items: center; padding: 16px 26px; }
+  .ph-num { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--orange); line-height: 1; }
+  .ph-label { font-size: 0.7rem; color: rgba(255,255,255,0.42); margin-top: 4px; letter-spacing: 0.3px; }
+  .ph-divider { width: 1px; height: 36px; background: var(--border); flex-shrink: 0; }
+
+  /* ══════════════════════════════
+     SECTION CALENDRIER
+  ══════════════════════════════ */
+  .cal-section { padding: 10px 6vw 100px; position: relative; z-index: 1; }
+
+  /* Layout : calendrier + panneau côte-à-côte */
+  .cal-layout {
+    display: grid; grid-template-columns: 1fr 300px;
+    gap: 20px; align-items: start;
+  }
+
+  /* ══ CARTE CALENDRIER ══ */
+  .cal-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 24px; overflow: hidden; backdrop-filter: blur(14px);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.3);
+  }
+
+  /* En-tête */
+  .cal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px 18px; border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .cal-head-left { display: flex; align-items: center; gap: 14px; }
+  .cal-today-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase; padding: 5px 13px;
+    border-radius: 50px; background: rgba(242,101,34,0.12);
+    border: 1px solid rgba(242,101,34,0.25); color: var(--orange);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .cal-today-btn:hover { background: var(--orange); color: #fff; }
+  .cal-month-label {
+    font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800;
+    letter-spacing: -0.5px; color: var(--white);
+  }
+  .cal-month-label span { color: var(--orange); }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-btn {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: rgba(255,255,255,0.65); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; transition: all 0.2s;
+  }
+  .cal-btn:hover { background: var(--orange); border-color: var(--orange); color: #fff; transform: scale(1.06); }
+
+  /* Filtres */
+  .cal-filters {
+    display: flex; gap: 6px; padding: 12px 24px;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    background: rgba(255,255,255,0.01);
+  }
+  .cal-filter {
+    padding: 4px 12px; border-radius: 50px; font-size: 0.67rem;
+    font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .cal-filter:hover { border-color: rgba(242,101,34,0.4); color: var(--white); }
+  .cal-filter.active { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 3px 12px rgba(242,101,34,0.3); }
+  .cal-filter.f-blue.active   { background: var(--blue-mid); border-color: var(--blue-mid); box-shadow: 0 3px 12px rgba(43,82,208,0.35); }
+  .cal-filter.f-purple.active { background: #7c3aed; border-color: #7c3aed; box-shadow: 0 3px 12px rgba(124,58,237,0.35); }
+  .cal-filter.f-green.active  { background: #16a34a; border-color: #16a34a; box-shadow: 0 3px 12px rgba(34,197,94,0.3); }
+
+  /* Grille jours */
+  .cal-grid-wrap { padding: 0 16px 16px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+
+  .cal-day-name {
+    text-align: center; padding: 13px 0 7px;
+    font-size: 0.63rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: rgba(255,255,255,0.3);
+    font-family: 'Syne', sans-serif;
+  }
+  .cal-day-name:nth-child(6), .cal-day-name:nth-child(7) { color: rgba(242,101,34,0.4); }
+
+  .cal-day {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 500;
+    border-radius: 10px; cursor: pointer; transition: all 0.18s;
+    position: relative; color: rgba(255,255,255,0.75);
+  }
+  .cal-day:hover:not(.empty) { background: rgba(255,255,255,0.07); color: var(--white); }
+  .cal-day.empty { pointer-events: none; }
+  .cal-day.today {
+    color: var(--orange); font-weight: 800;
+    background: rgba(242,101,34,0.1); border: 1px solid rgba(242,101,34,0.25);
+  }
+  .cal-day.selected {
+    background: var(--orange); color: #fff; font-weight: 800;
+    box-shadow: 0 5px 18px rgba(242,101,34,0.45); border: none;
+  }
+
+  /* Points événement */
+  .cal-dots { display: flex; gap: 3px; align-items: center; justify-content: center; height: 5px; }
+  .cal-dot { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+  .cal-dot.d-orange { background: var(--orange); }
+  .cal-dot.d-blue   { background: #6E90FF; }
+  .cal-dot.d-purple { background: #a78bfa; }
+  .cal-dot.d-green  { background: #4ade80; }
+  .cal-day.selected .cal-dot { background: rgba(255,255,255,0.7); }
+
+  /* ══ PANNEAU DROIT ══ */
+  .cal-panel { display: flex; flex-direction: column; gap: 14px; }
+
+  .cal-panel-card, .cal-legend-card, .cal-upcoming-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden; backdrop-filter: blur(14px);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.25);
+  }
+  .cal-legend-card { padding: 16px 18px; }
+
+  /* En-tête panneaux */
+  .panel-head {
+    padding: 14px 18px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.02);
+  }
+  .panel-head-title {
+    font-family: 'Syne', sans-serif; font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted);
+  }
+  .panel-head-badge {
+    font-size: 0.68rem; font-weight: 700; color: var(--orange);
+    background: rgba(242,101,34,0.1); border: 1px solid rgba(242,101,34,0.2);
+    padding: 2px 9px; border-radius: 50px;
+  }
+
+  /* Liste événements du jour */
+  .panel-events-list {
+    padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px;
+    max-height: 240px; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .panel-events-list::-webkit-scrollbar { width: 3px; }
+  .panel-events-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .panel-ev {
+    display: flex; gap: 10px; align-items: center;
+    padding: 9px 10px; border-radius: 11px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.025);
+    cursor: pointer; transition: all 0.2s; text-decoration: none; color: inherit;
+  }
+  .panel-ev:hover { border-color: rgba(242,101,34,0.35); background: rgba(242,101,34,0.05); transform: translateX(3px); }
+  .panel-ev-bar { width: 3px; height: 34px; border-radius: 2px; flex-shrink: 0; }
+  .peb-orange { background: var(--orange); }
+  .peb-blue   { background: #6E90FF; }
+  .peb-purple { background: #a78bfa; }
+  .peb-green  { background: #4ade80; }
+  .panel-ev-info { flex: 1; min-width: 0; }
+  .panel-ev-name {
+    font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700;
+    color: var(--white); white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; margin-bottom: 2px;
+  }
+  .panel-ev-meta { font-size: 0.68rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+  .panel-ev-meta i { font-size: 0.58rem; }
+  .panel-ev-tag {
+    font-size: 0.56rem; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; padding: 2px 7px; border-radius: 50px; flex-shrink: 0;
+  }
+  .pet-orange { background: rgba(242,101,34,0.15); color: var(--orange); border: 1px solid rgba(242,101,34,0.25); }
+  .pet-blue   { background: rgba(110,144,255,0.12); color: #6E90FF;    border: 1px solid rgba(110,144,255,0.25); }
+  .pet-purple { background: rgba(167,139,250,0.12); color: #a78bfa;    border: 1px solid rgba(167,139,250,0.2); }
+  .pet-green  { background: rgba(74,222,128,0.1);   color: #4ade80;    border: 1px solid rgba(74,222,128,0.2); }
+
+  /* Vide */
+  .panel-empty { padding: 22px 0; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
+  .panel-empty i { font-size: 1.3rem; display: block; margin-bottom: 7px; opacity: 0.35; }
+
+  /* Légende */
+  .legend-title {
+    font-family: 'Syne', sans-serif; font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 11px;
+  }
+  .legend-list { display: flex; flex-direction: column; gap: 7px; }
+  .legend-item { display: flex; align-items: center; gap: 9px; font-size: 0.78rem; color: rgba(255,255,255,0.65); }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Prochains événements */
+  .upcoming-list { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; }
+
+  .upcoming-item {
+    display: flex; gap: 10px; align-items: center;
+    padding: 9px 10px; border-radius: 11px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.02);
+    cursor: pointer; transition: all 0.2s; text-decoration: none; color: inherit;
+  }
+  .upcoming-item:hover { background: rgba(242,101,34,0.05); border-color: rgba(242,101,34,0.3); transform: translateX(3px); }
+
+  .udb {
+    border-radius: 9px; padding: 5px 8px; text-align: center;
+    min-width: 38px; flex-shrink: 0;
+  }
+  .udb-orange { background: rgba(242,101,34,0.12); border: 1px solid rgba(242,101,34,0.2); }
+  .udb-blue   { background: rgba(110,144,255,0.1); border: 1px solid rgba(110,144,255,0.2); }
+  .udb-purple { background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.2); }
+  .udb-green  { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); }
+  .udb-day { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; line-height: 1; }
+  .udb-orange .udb-day { color: var(--orange); }
+  .udb-blue   .udb-day { color: #6E90FF; }
+  .udb-purple .udb-day { color: #a78bfa; }
+  .udb-green  .udb-day { color: #4ade80; }
+  .udb-mon { font-size: 0.57rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-top: 1px; }
+
+  .upcoming-info { flex: 1; min-width: 0; }
+  .upcoming-name {
+    font-family: 'Syne', sans-serif; font-size: 0.76rem; font-weight: 700;
+    color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px;
+  }
+  .upcoming-meta { font-size: 0.66rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+  .upcoming-meta i { font-size: 0.56rem; }
+  .utag {
+    font-size: 0.56rem; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; padding: 2px 7px; border-radius: 50px; flex-shrink: 0;
+  }
+  .ut-orange { background: rgba(242,101,34,0.15); color: var(--orange); border: 1px solid rgba(242,101,34,0.25); }
+  .ut-blue   { background: rgba(110,144,255,0.12); color: #6E90FF;    border: 1px solid rgba(110,144,255,0.25); }
+  .ut-purple { background: rgba(167,139,250,0.12); color: #a78bfa;    border: 1px solid rgba(167,139,250,0.2); }
+  .ut-green  { background: rgba(74,222,128,0.1);   color: #4ade80;    border: 1px solid rgba(74,222,128,0.2); }
+
+  /* ── Responsive ── */
+  @media (max-width: 960px) {
+    .cal-layout { grid-template-columns: 1fr; }
+    .cal-panel { display: grid; grid-template-columns: 1fr 1fr; }
+    .cal-panel-card { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .cal-section { padding: 10px 4vw 80px; }
+    .cal-panel { grid-template-columns: 1fr; }
+    .cal-head { padding: 14px 16px; }
+    .cal-filters { padding: 10px 16px; }
+    .cal-grid-wrap { padding: 0 8px 12px; }
+    .cal-day { font-size: 0.72rem; border-radius: 8px; }
+    .page-hero-stats { flex-direction: column; }
+    .ph-divider { width: 50px; height: 1px; }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ NAV ══════════════════════════════ -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="logo.png" alt="IsitcEVENT Logo"/>
+    <span>Isitc<em>EVENT</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="evenement.html">Événements</a></li>
+    <li><a href="clubs.html">Clubs</a></li>
+    <li><a href="calendrier.html" class="nav-active">Calendrier</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="auth-modal.html" class="btn-nav">Se connecter</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════ PAGE HERO ══════════════════════════════ -->
+<div class="page-hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="page-hero-inner reveal">
+    <div class="section-label">Agenda</div>
+    <h1 class="page-hero-title">Calendrier<br/><span class="accent">Événements</span></h1>
+    <p class="page-hero-sub">Tous les événements ISITCOM en un coup d'œil. Filtrez par catégorie et inscrivez-vous en un clic.</p>
+    <div class="page-hero-stats">
+      <div class="ph-stat">
+        <span class="ph-num" id="stat-month">—</span>
+        <span class="ph-label">Ce mois</span>
+      </div>
+      <div class="ph-divider"></div>
+      <div class="ph-stat">
+        <span class="ph-num">18</span>
+        <span class="ph-label">Clubs actifs</span>
+      </div>
+      <div class="ph-divider"></div>
+      <div class="ph-stat">
+        <span class="ph-num">4</span>
+        <span class="ph-label">Catégories</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ CALENDRIER ══════════════════════════════ -->
+<section class="cal-section">
+  <div class="cal-layout">
+
+    <!-- ─── Colonne gauche : calendrier ─── -->
+    <div class="cal-card reveal">
+      <div class="cal-head">
+        <div class="cal-head-left">
+          <button class="cal-today-btn" onclick="goToday()">Aujourd'hui</button>
+          <div class="cal-month-label" id="calMonthLabel">Avril <span>2025</span></div>
+        </div>
+        <div class="cal-nav">
+          <button class="cal-btn" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="cal-btn" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+
+      <div class="cal-filters">
+        <button class="cal-filter active"    onclick="setFilter('all',this)">Tous</button>
+        <button class="cal-filter"           onclick="setFilter('conf',this)">Conférences</button>
+        <button class="cal-filter f-blue"    onclick="setFilter('atelier',this)">Ateliers</button>
+        <button class="cal-filter f-purple"  onclick="setFilter('sport',this)">Compétitions</button>
+        <button class="cal-filter f-green"   onclick="setFilter('culture',this)">Culturel</button>
+      </div>
+
+      <div class="cal-grid-wrap">
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+
+    <!-- ─── Colonne droite : panneau ─── -->
+    <div class="cal-panel">
+
+      <!-- Événements du jour sélectionné -->
+      <div class="cal-panel-card reveal">
+        <div class="panel-head">
+          <div class="panel-head-title">Événements du jour</div>
+          <div class="panel-head-badge" id="selectedDateLabel">—</div>
+        </div>
+        <div class="panel-events-list" id="dayEventsList">
+          <div class="panel-empty">
+            <i class="fa-regular fa-calendar-xmark"></i>
+            Sélectionnez une date
+          </div>
+        </div>
+      </div>
+
+      <!-- Légende -->
+      <div class="cal-legend-card reveal">
+        <div class="legend-title">Légende</div>
+        <div class="legend-list">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Conférence</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#6E90FF"></div>Atelier</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Compétition</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Culturel</div>
+        </div>
+      </div>
+
+      <!-- Prochains événements -->
+      <div class="cal-upcoming-card reveal">
+        <div class="panel-head">
+          <div class="panel-head-title">Prochains événements</div>
+          <div class="panel-head-badge" id="upcomingCount">—</div>
+        </div>
+        <div class="upcoming-list" id="upcomingList"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ FOOTER ══════════════════════════════ -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-col">
+      <h2>Navigation</h2>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="clubs.html">Clubs</a></li>
+        <li><a href="calendrier.html">Calendrier</a></li>
+        <li><a href="galerie.html">Galerie</a></li>
+        <li><a href="auth-modal.html">Connexion</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Retrouvez-nous</h2>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+        <p>+216 73 37 15 71<br/>+216 73 36 44 11</p>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <p>Route Principale N°1 4011,<br/>H. Sousse, SOUSSE, Tunisie</p>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-regular fa-clock"></i></div>
+        <p>08:00 – 18:00</p>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h2>ISITtCom</h2>
+      <div class="footer-iframe">
+        <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FISITCom.Officiel&tabs&width=340&height=230&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true&appId" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+      </div>
+    </div>
+  </div>
+  <hr class="footer-divider"/>
+  <div class="footer-social">
+    <a href="https://www.facebook.com/ISITCom.Officiel?locale=fr_FR" target="_blank" class="social-icon si-fb">
+      <div class="si-icon"><i class="fa-brands fa-facebook-f"></i></div>
+      <span class="si-label">Facebook</span>
+    </a>
+    <a href="https://www.linkedin.com/company/institut-sup%C3%A9rieur-d-informatique-et-des-technologies-de-communication/" target="_blank" class="social-icon si-li">
+      <div class="si-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+      <span class="si-label">LinkedIn</span>
+    </a>
+    <a href="https://www.youtube.com/@isitcom8917" target="_blank" class="social-icon si-yt">
+      <div class="si-icon"><i class="fa-brands fa-youtube"></i></div>
+      <span class="si-label">YouTube</span>
+    </a>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 <span>IsitcEVENT</span> – ISITCOM. Tous droits réservés.</p>
+    <p>Fait avec <span>♥</span> pour la communauté ISITCOM</p>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════ JAVASCRIPT ══════════════════════════════ -->
+<script>
+  /* ── Données événements ── */
+  const EVENTS = [
+    { date:'2025-4-5',  name:'Hackathon ISITCOM',        time:'09h00', lieu:'Salle Polyvalente', type:'conf',    color:'orange' },
+    { date:'2025-4-11', name:'Atelier Figma UX/UI',      time:'14h00', lieu:'Labo Infographie',  type:'atelier', color:'blue'   },
+    { date:'2025-4-14', name:'Conférence IA & Travail',   time:'10h00', lieu:'Amphi A',           type:'conf',    color:'orange' },
+    { date:'2025-4-14', name:'Workshop Python Avancé',    time:'15h00', lieu:'Salle B12',         type:'atelier', color:'blue'   },
+    { date:'2025-4-18', name:'Atelier Design Thinking',   time:'14h00', lieu:'Salle B12',         type:'atelier', color:'blue'   },
+    { date:'2025-4-22', name:'Tournoi de Football',       time:'09h00', lieu:'Stade campus',      type:'sport',   color:'purple' },
+    { date:'2025-4-25', name:'Nuit du Code SECURINETS',   time:'20h00', lieu:'Salle Projets',     type:'conf',    color:'orange' },
+    { date:'2025-4-27', name:'Soirée Culturelle Monde',   time:'18h00', lieu:'Hall Principal',    type:'culture', color:'green'  },
+    { date:'2025-4-29', name:'Compétition Robotique',     time:'10h00', lieu:'Atelier Méca',      type:'sport',   color:'purple' },
+    { date:'2025-5-3',  name:'Journée Portes Ouvertes',   time:'09h00', lieu:'Campus entier',     type:'culture', color:'green'  },
+    { date:'2025-5-8',  name:'Talk : Cybersécurité 2025', time:'11h00', lieu:'Amphi B',           type:'conf',    color:'orange' },
+    { date:'2025-5-15', name:'Atelier Machine Learning',  time:'14h00', lieu:'Labo IA',           type:'atelier', color:'blue'   },
+  ];
+
+  const TYPE_LABELS = { conf:'Conférence', atelier:'Atelier', sport:'Compétition', culture:'Culturel' };
+  const MONTHS_FR   = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const DAYS_FR     = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+
+  let curYear = 2025, curMonth = 3; // Avril 2025
+  let activeFilter = 'all', selectedDay = null;
+
+  function setFilter(f, btn) {
+    activeFilter = f;
+    document.querySelectorAll('.cal-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCalendar();
+  }
+
+  function filteredEvents() {
+    return activeFilter === 'all' ? EVENTS : EVENTS.filter(e => e.type === activeFilter);
+  }
+
+  function renderCalendar() {
+    const grid  = document.getElementById('calGrid');
+    const label = document.getElementById('calMonthLabel');
+    label.innerHTML = `${MONTHS_FR[curMonth]} <span>${curYear}</span>`;
+    grid.innerHTML  = '';
+
+    DAYS_FR.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-day-name'; el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const first    = new Date(curYear, curMonth, 1);
+    let   startDay = first.getDay();
+    startDay = startDay === 0 ? 6 : startDay - 1;
+    const total = new Date(curYear, curMonth + 1, 0).getDate();
+    const today = new Date();
+    const evts  = filteredEvents();
+
+    for (let i = 0; i < startDay; i++) {
+      const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
+    }
+
+    for (let d = 1; d <= total; d++) {
+      const el      = document.createElement('div');
+      const key     = `${curYear}-${curMonth+1}-${d}`;
+      const dayEvts = evts.filter(e => e.date === key);
+      let cls = 'cal-day';
+      if (curYear === today.getFullYear() && curMonth === today.getMonth() && d === today.getDate()) cls += ' today';
+      if (selectedDay === key) cls += ' selected';
+      el.className = cls;
+
+      const num = document.createElement('span'); num.textContent = d;
+      el.appendChild(num);
+
+      if (dayEvts.length) {
+        const dots = document.createElement('div'); dots.className = 'cal-dots';
+        dayEvts.slice(0, 3).forEach(ev => {
+          const dot = document.createElement('div'); dot.className = `cal-dot d-${ev.color}`; dots.appendChild(dot);
+        });
+        el.appendChild(dots);
+      }
+      el.addEventListener('click', () => selectDay(key, d));
+      grid.appendChild(el);
+    }
+
+    // Stat mois
+    const monthEvts = EVENTS.filter(e => {
+      const p = e.date.split('-');
+      return parseInt(p[1]) - 1 === curMonth && parseInt(p[0]) === curYear;
+    });
+    const s = document.getElementById('stat-month');
+    if (s) s.textContent = monthEvts.length;
+
+    renderUpcoming();
+  }
+
+  function selectDay(key, d) {
+    selectedDay = key;
+    renderCalendar();
+    const p        = key.split('-');
+    const mo       = parseInt(p[1]) - 1;
+    const yr       = parseInt(p[0]);
+    document.getElementById('selectedDateLabel').textContent = `${d} ${MONTHS_FR[mo].slice(0,3)}. ${yr}`;
+    const evts = filteredEvents().filter(e => e.date === key);
+    const list = document.getElementById('dayEventsList');
+    list.innerHTML = '';
+    if (!evts.length) {
+      list.innerHTML = `<div class="panel-empty"><i class="fa-regular fa-calendar-xmark"></i>Aucun événement ce jour</div>`;
+      return;
+    }
+    evts.forEach(ev => {
+      list.innerHTML += `
+        <a href="#" class="panel-ev">
+          <div class="panel-ev-bar peb-${ev.color}"></div>
+          <div class="panel-ev-info">
+            <div class="panel-ev-name">${ev.name}</div>
+            <div class="panel-ev-meta">
+              <i class="fa-regular fa-clock"></i>${ev.time}&nbsp;·&nbsp;<i class="fa-solid fa-location-dot"></i>${ev.lieu}
+            </div>
+          </div>
+          <div class="panel-ev-tag pet-${ev.color}">${TYPE_LABELS[ev.type]}</div>
+        </a>`;
+    });
+  }
+
+  function renderUpcoming() {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const upcoming = EVENTS
+      .filter(e => { const p=e.date.split('-'); return new Date(+p[0],+p[1]-1,+p[2]) >= today; })
+      .sort((a,b) => { const f=s=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}; return f(a.date)-f(b.date); })
+      .slice(0, 5);
+    document.getElementById('upcomingCount').textContent = upcoming.length;
+    const list = document.getElementById('upcomingList');
+    list.innerHTML = '';
+    upcoming.forEach(ev => {
+      const p   = ev.date.split('-');
+      const day = p[2];
+      const mon = MONTHS_FR[parseInt(p[1])-1].slice(0,3);
+      list.innerHTML += `
+        <a href="#" class="upcoming-item">
+          <div class="udb udb-${ev.color}">
+            <div class="udb-day">${day}</div>
+            <div class="udb-mon">${mon}</div>
+          </div>
+          <div class="upcoming-info">
+            <div class="upcoming-name">${ev.name}</div>
+            <div class="upcoming-meta">
+              <i class="fa-regular fa-clock"></i>${ev.time}&nbsp;·&nbsp;<i class="fa-solid fa-location-dot"></i>${ev.lieu}
+            </div>
+          </div>
+          <span class="utag ut-${ev.color}">${TYPE_LABELS[ev.type]}</span>
+        </a>`;
+    });
+  }
+
+  function changeMonth(dir) {
+    curMonth += dir;
+    if (curMonth > 11) { curMonth = 0; curYear++; }
+    if (curMonth < 0)  { curMonth = 11; curYear--; }
+    selectedDay = null;
+    document.getElementById('dayEventsList').innerHTML = `<div class="panel-empty"><i class="fa-regular fa-calendar-xmark"></i>Sélectionnez une date</div>`;
+    document.getElementById('selectedDateLabel').textContent = '—';
+    renderCalendar();
+  }
+
+  function goToday() {
+    const t = new Date(); curYear = t.getFullYear(); curMonth = t.getMonth();
+    selectedDay = null; renderCalendar();
+  }
+
+  /* Scroll reveal */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  renderCalendar();
+</script>
+</body>
+</html>

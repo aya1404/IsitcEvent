@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clubs & Associations – IsitcEVENT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css"/>
+
+  <style>
+  /* ══════════════════════════════════════════════════════
+     MODAL OVERLAY
+  ══════════════════════════════════════════════════════ */
+  .club-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(8,13,31,0.92);
+    backdrop-filter: blur(24px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .club-overlay.active { opacity: 1; pointer-events: all; }
+
+  /* ══ MODAL CARD ══ */
+  .club-modal {
+    position: relative;
+    width: 100%; max-width: 780px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.025) 100%);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 28px;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+    transform: translateY(36px) scale(0.96);
+    transition: transform 0.42s cubic-bezier(0.34,1.4,0.64,1);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(242,101,34,0.4) transparent;
+  }
+  .club-overlay.active .club-modal { transform: translateY(0) scale(1); }
+  .club-modal::-webkit-scrollbar { width: 5px; }
+  .club-modal::-webkit-scrollbar-thumb { background: rgba(242,101,34,0.4); border-radius: 4px; }
+
+  /* ── Modal Header ── */
+  .modal-header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(8,13,31,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 24px 32px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .modal-header-left { display: flex; align-items: center; gap: 16px; }
+  .modal-club-badge {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; border: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .modal-club-info { display: flex; flex-direction: column; gap: 3px; }
+  .modal-club-label {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--orange);
+  }
+  .modal-club-name {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem;
+    color: #fff; line-height: 1.2;
+  }
+  .modal-close {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.5); font-size: 1.1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+  /* ── Progress steps ── */
+  .modal-steps {
+    display: flex; align-items: center; gap: 0;
+    padding: 20px 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.02);
+  }
+  .mstep {
+    display: flex; align-items: center; gap: 8px; flex: 1;
+  }
+  .mstep-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne',sans-serif; font-size: 0.75rem; font-weight: 800;
+    background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.35); transition: all 0.3s;
+  }
+  .mstep.active .mstep-num  { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 0 0 4px rgba(242,101,34,0.18); }
+  .mstep.done   .mstep-num  { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.6); color: #4ade80; }
+  .mstep-label {
+    font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.3);
+    transition: color 0.3s; white-space: nowrap;
+  }
+  .mstep.active .mstep-label { color: rgba(255,255,255,0.85); }
+  .mstep.done   .mstep-label { color: rgba(255,255,255,0.5); }
+  .mstep-line {
+    flex: 1; height: 1.5px; background: rgba(255,255,255,0.1);
+    margin: 0 10px; border-radius: 1px; transition: background 0.4s;
+  }
+  .mstep-line.done { background: rgba(34,197,94,0.45); }
+
+  /* ── Modal Body ── */
+  .modal-body { padding: 32px 32px 28px; }
+
+  /* ── Step panels ── */
+  .step-panel { display: none; animation: panelIn 0.3s ease both; }
+  .step-panel.active { display: flex; flex-direction: column; gap: 22px; }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateX(18px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .step-panel.prev { animation: panelOut 0.25s ease both; }
+  @keyframes panelOut {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(-18px); }
+  }
+
+  /* ── Section title inside modal ── */
+  .modal-section-title {
+    font-family: 'Syne',sans-serif; font-size: 1.05rem; font-weight: 800;
+    color: #fff; margin-bottom: 4px;
+  }
+  .modal-section-sub {
+    font-size: 0.82rem; color: rgba(255,255,255,0.42); line-height: 1.6;
+  }
+
+  /* ── Form elements ── */
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-label {
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.6px;
+    text-transform: uppercase; color: rgba(255,255,255,0.55);
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,0.28); font-size: 0.88rem; pointer-events: none;
+    transition: color 0.2s;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 13px 15px 13px 42px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; color: #fafafa;
+    font-family: 'DM Sans',sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .form-input::placeholder,
+  .form-textarea::placeholder { color: rgba(255,255,255,0.25); }
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    border-color: rgba(242,101,34,0.65);
+    background: rgba(255,255,255,0.09);
+    box-shadow: 0 0 0 3px rgba(242,101,34,0.12);
+  }
+  .form-input:focus ~ .input-icon,
+  .form-select:focus ~ .input-icon,
+  .input-wrap:focus-within .input-icon { color: var(--orange); }
+  .form-input.err { border-color: rgba(255,100,100,0.55); }
+  .form-textarea {
+    padding-top: 14px; resize: vertical; min-height: 90px; line-height: 1.6;
+  }
+  .form-select {
+    appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 15px center; background-size: 13px;
+    background-color: rgba(255,255,255,0.06);
+  }
+  .form-select option { background: #0d2270; color: #fff; }
+  .form-err-msg {
+    font-size: 0.72rem; color: #ff7070;
+    display: none; align-items: center; gap: 5px;
+  }
+  .form-err-msg.show { display: flex; }
+
+  /* ── Skill tags / chips ── */
+  .chips-wrap {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .chip {
+    padding: 7px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;
+    background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.55); cursor: pointer; transition: all 0.2s;
+    user-select: none;
+  }
+  .chip:hover { border-color: rgba(242,101,34,0.45); color: rgba(255,255,255,0.85); background: rgba(242,101,34,0.07); }
+  .chip.selected { background: rgba(242,101,34,0.16); border-color: rgba(242,101,34,0.65); color: #fff; }
+  .chip-required { font-size: 0.7rem; color: rgba(255,255,255,0.32); margin-top: 4px; }
+
+  /* ── Service cards (3 colonnes) ── */
+  .service-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .service-card {
+    padding: 16px 12px; border-radius: 16px;
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .service-card:hover { border-color: rgba(242,101,34,0.4); background: rgba(242,101,34,0.06); }
+  .service-card.selected { background: rgba(242,101,34,0.14); border-color: rgba(242,101,34,0.6); box-shadow: 0 0 0 3px rgba(242,101,34,0.1); }
+  .service-icon { font-size: 1.6rem; }
+  .service-name { font-family: 'Syne',sans-serif; font-weight: 700; font-size: 0.78rem; color: #fff; line-height: 1.3; }
+  .service-desc { font-size: 0.7rem; color: rgba(255,255,255,0.38); line-height: 1.4; }
+  .service-card.selected .service-desc { color: rgba(255,255,255,0.55); }
+
+  /* ── Département cards ── */
+  .dept-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .dept-card {
+    padding: 16px 18px; border-radius: 14px;
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .dept-card:hover { border-color: rgba(43,82,208,0.5); background: rgba(43,82,208,0.06); }
+  .dept-card.selected { background: rgba(43,82,208,0.16); border-color: rgba(43,82,208,0.65); box-shadow: 0 0 0 3px rgba(43,82,208,0.12); }
+  .dept-icon {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    background: rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; border: 1px solid rgba(255,255,255,0.1); transition: background 0.2s;
+  }
+  .dept-card.selected .dept-icon { background: rgba(43,82,208,0.3); border-color: rgba(43,82,208,0.4); }
+  .dept-info { flex: 1; }
+  .dept-name { font-family: 'Syne',sans-serif; font-weight: 700; font-size: 0.85rem; color: #fff; }
+  .dept-role { font-size: 0.72rem; color: rgba(255,255,255,0.38); margin-top: 2px; }
+  .dept-card.selected .dept-role { color: rgba(255,255,255,0.55); }
+  .dept-check {
+    width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.2);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; color: transparent; transition: all 0.2s;
+  }
+  .dept-card.selected .dept-check { background: var(--blue-mid); border-color: var(--blue-mid); color: #fff; }
+
+  /* ── Motivation textarea ── */
+  .char-count { font-size: 0.72rem; color: rgba(255,255,255,0.3); text-align: right; margin-top: 4px; }
+
+  /* ── Disponibilité checkboxes ── */
+  .avail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .avail-item {
+    padding: 10px 8px; border-radius: 10px; text-align: center;
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1);
+    cursor: pointer; transition: all 0.2s; font-size: 0.78rem;
+    font-weight: 600; color: rgba(255,255,255,0.45);
+  }
+  .avail-item:hover { border-color: rgba(242,101,34,0.35); color: rgba(255,255,255,0.75); }
+  .avail-item.selected { background: rgba(242,101,34,0.13); border-color: rgba(242,101,34,0.55); color: #fff; }
+  .avail-item input { display: none; }
+
+  /* ── Experience level ── */
+  .exp-row { display: flex; gap: 8px; }
+  .exp-btn {
+    flex: 1; padding: 12px 8px; border-radius: 12px; text-align: center;
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1);
+    cursor: pointer; transition: all 0.2s; font-size: 0.8rem; font-weight: 600;
+    color: rgba(255,255,255,0.45); display: flex; flex-direction: column; gap: 4px; align-items: center;
+  }
+  .exp-btn:hover { border-color: rgba(242,101,34,0.35); color: rgba(255,255,255,0.8); }
+  .exp-btn.active { background: rgba(242,101,34,0.15); border-color: rgba(242,101,34,0.6); color: #fff; }
+  .exp-btn-icon { font-size: 1.3rem; }
+
+  /* ── Checkbox generic ── */
+  .form-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+  .form-check input[type="checkbox"] { display: none; }
+  .check-box {
+    width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; margin-top: 2px;
+    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s; cursor: pointer;
+  }
+  .form-check input:checked ~ .check-box { background: var(--orange); border-color: var(--orange); }
+  .form-check input:checked ~ .check-box::after { content: '✓'; color: #fff; font-size: 0.68rem; font-weight: 800; }
+  .check-label { font-size: 0.83rem; color: rgba(255,255,255,0.5); line-height: 1.55; }
+  .check-label a { color: var(--orange); text-decoration: none; }
+
+  /* ── Navigation buttons ── */
+  .modal-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 20px 32px 28px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .btn-modal-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; border: 1px solid rgba(255,255,255,0.13);
+    color: rgba(255,255,255,0.5); padding: 12px 22px; border-radius: 50px;
+    font-family: 'DM Sans',sans-serif; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-modal-back:hover { border-color: rgba(255,255,255,0.28); color: #fff; background: rgba(255,255,255,0.04); }
+  .btn-modal-next {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--orange); color: #fff; border: none;
+    padding: 13px 28px; border-radius: 50px;
+    font-family: 'DM Sans',sans-serif; font-size: 0.92rem; font-weight: 700;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 8px 24px rgba(242,101,34,0.32); margin-left: auto;
+  }
+  .btn-modal-next:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(242,101,34,0.42); background: #d4541a; }
+
+  /* ── Summary (step 4) ── */
+  .summary-block {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px; padding: 20px 22px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .summary-row { display: flex; align-items: flex-start; gap: 12px; }
+  .summary-ico {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(242,101,34,0.14); border: 1px solid rgba(242,101,34,0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+  }
+  .summary-key { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; color: rgba(255,255,255,0.35); }
+  .summary-val { font-size: 0.88rem; color: #fff; font-weight: 500; margin-top: 2px; line-height: 1.5; }
+  .summary-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+  .summary-chip {
+    font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 50px;
+    background: rgba(242,101,34,0.13); border: 1px solid rgba(242,101,34,0.3); color: rgba(255,255,255,0.8);
+  }
+
+  /* ── Success state ── */
+  .modal-success {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 18px;
+    padding: 48px 32px; animation: panelIn 0.4s ease both;
+  }
+  .modal-success.show { display: flex; }
+  .success-ring {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(34,197,94,0.12); border: 2px solid rgba(34,197,94,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem;
+    animation: popIn 0.55s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .success-title { font-family: 'Syne',sans-serif; font-weight: 800; font-size: 1.5rem; color: #fff; }
+  .success-sub { font-size: 0.88rem; color: rgba(255,255,255,0.48); line-height: 1.7; max-width: 340px; }
+  .success-club-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 20px; border-radius: 50px;
+    font-family: 'Syne',sans-serif; font-weight: 700; font-size: 0.9rem; color: #fff;
+  }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 640px) {
+    .modal-body, .modal-header, .modal-steps, .modal-footer { padding-left: 20px; padding-right: 20px; }
+    .service-grid { grid-template-columns: repeat(2, 1fr); }
+    .dept-grid { grid-template-columns: 1fr; }
+    .avail-grid { grid-template-columns: repeat(2, 1fr); }
+    .exp-row { flex-wrap: wrap; }
+    .form-row { grid-template-columns: 1fr; }
+    .modal-steps { overflow-x: auto; gap: 0; }
+    .mstep-label { display: none; }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     NAV
+══════════════════════════════ -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="logo.png" alt="IsitcEVENT Logo"/>
+    <span>Isitc<em>EVENT</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="index.html#events">Événements</a></li>
+    <li><a href="clubs.html" class="nav-active">Clubs</a></li>
+    <li><a href="calendrier.html">Calendrier</a></li>
+    <li><a href="galerie.html">Galerie</a></li>
+    <li><a href="auth-modal.html" >Se connecter</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════
+     PAGE HERO
+══════════════════════════════ -->
+<div class="page-hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="page-hero-inner reveal">
+    <div class="section-label">Communauté</div>
+    <h1 class="page-hero-title">Clubs &amp;<br/><span class="accent">Associations</span></h1>
+    <p class="page-hero-sub">Rejoignez une communauté active, développez vos compétences et participez à la vie universitaire de l'ISITCOM.</p>
+    <div class="page-hero-stats">
+      <div class="ph-stat"><span class="ph-num">10
+      </span><span class="ph-label">Clubs actifs</span></div>
+      <div class="ph-divider"></div>
+      <div class="ph-stat"><span class="ph-num">4</span><span class="ph-label">Catégories</span></div>
+      <div class="ph-divider"></div>
+      <div class="ph-stat"><span class="ph-num">1200+</span><span class="ph-label">Membres</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     CLUBS CONTENT
+══════════════════════════════ -->
+<section id="clubs" class="clubs-section" style="padding-top:40px;">
+
+  <!-- CATEGORY : Technologie & Innovation -->
+  <div class="clubs-category reveal">
+    <div class="clubs-category-label">
+      <span class="clubs-cat-icon">💻</span>
+      Technologie &amp; Innovation
+    </div>
+    <div class="clubs-grid">
+      <a href="#" class="club-card reveal" onclick="openClubModal('ATAST','🌐','Tech'); return false;">
+        <div class="club-emoji"><img src="atast.png" style="width: 70px;height: 50px;"></div>
+        <div class="club-name">ATAST</div>
+        <div class="club-desc">Association Tunisienne des Amateurs des Sciences et Technologies</div>
+        <div class="club-tag">Tech</div>
+      </a>
+      <a href="#" class="club-card reveal" onclick="openClubModal('GOOGLECLUB','🔍','Tech'); return false;">
+        <div class="club-emoji"><img src="google.png" style="width: 70px;height: 70px;"></div>
+        <div class="club-name">GOOGLECLUB</div>
+        <div class="club-desc">Google Developer Student Club ISITCOM </div>
+        <div class="club-tag">Tech</div>
+      </a>
+      <a href="#" class="club-card reveal" onclick="openClubModal('FC ROBOT','🤖','Tech'); return false;">
+        <div class="club-emoji"><img src="fc.png" style="width: 70px;height: 70px;"></div>
+        <div class="club-name">FC ROBOT</div>
+        <div class="club-desc">Club de robotique et systèmes embarqués</div>
+        <div class="club-tag">Tech</div>
+      </a>
+      <a href="#" class="club-card reveal" onclick="openClubModal('ARSII','🖥️','Tech'); return false;">
+        <div class="club-emoji"><img src="arsii.png" style="width: 70px;height: 70px;"></div>
+        <div class="club-name">ARSII</div>
+        <div class="club-desc">Association de Recherche en Sciences Informatiques ISITCOM</div>
+        <div class="club-tag">Tech</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- CATEGORY : Sécurité & Cyber -->
+  <div class="clubs-category reveal">
+    <div class="clubs-category-label">
+      <span class="clubs-cat-icon">🔐</span>
+      Sécurité &amp; Cyber
+    </div>
+    <div class="clubs-grid">
+      <a href="#" class="club-card reveal" onclick="openClubModal('SECURINETS','🛡️','Sécurité'); return false;">
+        <div class="club-emoji"><img src="sec.png" style="width: 70px;height: 70px;"></div>
+        <div class="club-name">SECURINETS</div>
+        <div class="club-desc">Club de cybersécurité et CTF — Protéger le monde numérique</div>
+        <div class="club-tag club-tag--blue">Sécurité</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- CATEGORY : Entrepreneuriat & Social -->
+  <div class="clubs-category reveal">
+    <div class="clubs-category-label">
+      <span class="clubs-cat-icon">🚀</span>
+       Social
+    </div>
+    <div class="clubs-grid">
+      <a href="#" class="club-card reveal" onclick="openClubModal('ENACTUS','💼','Entrepreneuriat'); return false;">
+        <div class="club-emoji"><img src="cc.png" style="width: 50px;height: 50px;"></div>
+        <div class="club-name">Club Ambassadeurs SOS Village D'enfants</div>
+        <div class="club-desc">Actions humanitaires,pour les enfants</div>
+        <div class="club-tag club-tag--green">Social</div>
+      </a>
+      <a href="#" class="club-card reveal" onclick="openClubModal('CROISSANT ROUGE','❤️','Social'); return false;">
+        <div class="club-emoji"><img src="croissant.png" style="width: 70px;height: 70px;"></div>
+        <div class="club-name">CROISSANT ROUGE</div>
+        <div class="club-desc">Actions humanitaires, dons de sang et solidarité étudiante</div>
+        <div class="club-tag club-tag--green">Social</div>
+      </a>
+      <a href="#" class="club-card reveal" onclick="openClubModal('AUF Isitcom4all','🤝','Social'); return false;">
+        <div class="club-emoji"><img src="all.png" style="width: 100px;height: 70px;"></div>
+        <div class="club-name">AUF Isitcom4all</div>
+        <div class="club-desc">Inclusion, accessibilité et francophonie universitaire</div>
+        <div class="club-tag club-tag--green">Social</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- CATEGORY : Culture & Médias -->
+  <div class="clubs-category reveal">
+    <div class="clubs-category-label">
+      <span class="clubs-cat-icon">🎨</span>
+      Culture &amp; Médias
+    </div>
+    <div class="clubs-grid">
+      <a href="#" class="club-card reveal" onclick="openClubModal('FANCOM','🎭','Culture'); return false;">
+        <div class="club-emoji"><img src="fan.png" style="width: 70px;height: 100px;"></div>
+        <div class="club-name">FANCOM</div>
+        <div class="club-desc">Théâtre, arts de la scène et expression culturelle</div>
+        <div class="club-tag club-tag--purple">Culture</div>
+      <a href="#" class="club-card reveal" onclick="openClubModal('TUNIVISIONS','🎬','Médias'); return false;">
+        <div class="club-emoji"><img src="tuni.png" style="width: 70px;height: 70px;"></div>
+        <div class="club-name">TUNIVISIONS</div>
+        <div class="club-desc">Journalisme, vidéo et production médiatique universitaire</div>
+        <div class="club-tag club-tag--purple">Médias</div>
+      </a>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════
+     CTA
+══════════════════════════════ -->
+<div class="cta-banner reveal">
+  <div class="cta-text">
+    <h2>Rejoignez un club<br/>et faites la différence</h2>
+    <p>Développez vos compétences, élargissez votre réseau et participez activement à la vie de l'ISITCOM.</p>
+  </div>
+  <div class="cta-actions">
+    <a href="clubs.html" class="btn-white" onclick="scrollToClubs(); return false;">Choisir un club</a>
+    <a href="evenement.html" class="btn-secondary" style="border-color:rgba(255,255,255,0.3);padding:14px 28px;">Voir les événements</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-col">
+      <h2>Navigation</h2>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="clubs.html">Clubs</a></li>
+        <li><a href="historique.html">Historique</a></li>
+        <li><a href="galerie.html">Galerie</a></li>
+        <li><a href="auth-modal.html">Connexion</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Retrouvez-nous</h2>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+        <p>+216 73 37 15 71<br/>+216 73 36 44 11</p>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <p>Route Principale N°1 4011,<br/>H. Sousse, SOUSSE, Tunisie</p>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fa-regular fa-clock"></i></div>
+        <p>08:00 – 18:00</p>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h2>ISITtCom</h2>
+      <div class="footer-iframe">
+        <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FISITCom.Officiel&tabs&width=340&height=230&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true&appId" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+      </div>
+    </div>
+  </div>
+  <hr class="footer-divider"/>
+  <div class="footer-social">
+    <a href="https://www.facebook.com/ISITCom.Officiel?locale=fr_FR" target="_blank" class="social-icon si-fb">
+      <div class="si-icon"><i class="fa-brands fa-facebook-f"></i></div>
+      <span class="si-label">Facebook</span>
+    </a>
+    <a href="https://www.linkedin.com/company/institut-sup%C3%A9rieur-d-informatique-et-des-technologies-de-communication/" target="_blank" class="social-icon si-li">
+      <div class="si-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+      <span class="si-label">LinkedIn</span>
+    </a>
+    <a href="https://www.youtube.com/@isitcom8917" target="_blank" class="social-icon si-yt">
+      <div class="si-icon"><i class="fa-brands fa-youtube"></i></div>
+      <span class="si-label">YouTube</span>
+    </a>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 <span>IsitcEVENT</span> – ISITCOM. Tous droits réservés.</p>
+    <p>Fait avec <span>♥</span> pour la communauté ISITCOM</p>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════
+     MODAL : REJOINDRE UN CLUB
+══════════════════════════════════════════════════════ -->
+<div class="club-overlay" id="clubOverlay">
+  <div class="club-modal" id="clubModal" role="dialog" aria-modal="true">
+
+    <!-- ── Header ── -->
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-club-badge" id="mClubEmoji">🌐</div>
+        <div class="modal-club-info">
+          <div class="modal-club-label">Adhésion au club</div>
+          <div class="modal-club-name" id="mClubName">ATAST</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Fermer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- ── Progress steps ── -->
+    <div class="modal-steps" id="modalSteps">
+      <div class="mstep active" id="ms1">
+        <div class="mstep-num">1</div>
+        <div class="mstep-label">Profil</div>
+      </div>
+      <div class="mstep-line" id="ml1"></div>
+      <div class="mstep" id="ms2">
+        <div class="mstep-num">2</div>
+        <div class="mstep-label">Compétences</div>
+      </div>
+      <div class="mstep-line" id="ml2"></div>
+      <div class="mstep" id="ms3">
+        <div class="mstep-num">3</div>
+        <div class="mstep-label">Département</div>
+      </div>
+      <div class="mstep-line" id="ml3"></div>
+      <div class="mstep" id="ms4">
+        <div class="mstep-num">4</div>
+        <div class="mstep-label">Récapitulatif</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         STEP 1 — Profil étudiant
+    ══════════════════════════════ -->
+    <div class="modal-body">
+
+      <div class="step-panel active" id="step1">
+        <div>
+          <div class="modal-section-title">Vos informations personnelles</div>
+          <div class="modal-section-sub">Renseignez votre profil étudiant ISITCOM pour votre demande d'adhésion.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom</label>
+            <div class="input-wrap">
+              <input type="text" class="form-input" id="f-prenom" placeholder="Amine"/>
+              <i class="fa-solid fa-user input-icon"></i>
+            </div>
+            <div class="form-err-msg" id="e-prenom"><i class="fa-solid fa-circle-exclamation"></i> Requis</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom</label>
+            <div class="input-wrap">
+              <input type="text" class="form-input" id="f-nom" placeholder="Ben Ali"/>
+              <i class="fa-solid fa-user input-icon"></i>
+            </div>
+            <div class="form-err-msg" id="e-nom"><i class="fa-solid fa-circle-exclamation"></i> Requis</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email universitaire</label>
+          <div class="input-wrap">
+            <input type="email" class="form-input" id="f-email" placeholder="prenom.nom@isitcom.tn"/>
+            <i class="fa-solid fa-envelope input-icon"></i>
+          </div>
+          <div class="form-err-msg" id="e-email"><i class="fa-solid fa-circle-exclamation"></i> Email invalide</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Filière</label>
+            <div class="input-wrap">
+              <select class="form-select" id="f-filiere">
+                <option value="" disabled selected>Choisissez</option>
+                <optgroup label="Licence">
+                  <option>Licence Informatique</option>
+                  <option>Licence Réseaux & Télécoms</option>
+                  <option>Licence Systèmes Embarqués</option>
+                  <option>Licence Multimédia & Web</option>
+                  <option>Licence Sciences de Gestion</option>
+                </optgroup>
+                <optgroup label="Master">
+                  <option>Master Intelligence Artificielle</option>
+                  <option>Master Cybersécurité</option>
+                  <option>Master Big Data</option>
+                  <option>Master IoT & Cloud</option>
+                </optgroup>
+                <optgroup label="Ingénierie">
+                  <option>Génie Logiciel</option>
+                  <option>Génie Réseaux</option>
+                </optgroup>
+              </select>
+              <i class="fa-solid fa-graduation-cap input-icon"></i>
+            </div>
+            <div class="form-err-msg" id="e-filiere"><i class="fa-solid fa-circle-exclamation"></i> Requis</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Niveau</label>
+            <div class="input-wrap">
+              <select class="form-select" id="f-niveau">
+                <option value="" disabled selected>Année</option>
+                <option>1ère année</option>
+                <option>2ème année</option>
+                <option>3ème année</option>
+                <option>4ème année</option>
+                <option>5ème année</option>
+              </select>
+              <i class="fa-solid fa-layer-group input-icon"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Numéro de téléphone</label>
+          <div class="input-wrap">
+            <input type="tel" class="form-input" id="f-tel" placeholder="+216 XX XXX XXX"/>
+            <i class="fa-solid fa-phone input-icon"></i>
+          </div>
+        </div>
+
+        <!-- Expérience en clubs -->
+        <div class="form-group">
+          <label class="form-label">Avez-vous déjà participé à un club ?</label>
+          <div class="exp-row">
+            <div class="exp-btn active" data-exp="non" onclick="selectExp(this)">
+              <div class="exp-btn-icon">🌱</div>
+              <div>Première fois</div>
+            </div>
+            <div class="exp-btn" data-exp="oui" onclick="selectExp(this)">
+              <div class="exp-btn-icon">⭐</div>
+              <div>1 club avant</div>
+            </div>
+            <div class="exp-btn" data-exp="exp" onclick="selectExp(this)">
+              <div class="exp-btn-icon">🏆</div>
+              <div>Membre actif</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /step1 -->
+
+
+      <!-- ══════════════════════════════
+           STEP 2 — Compétences & Service
+      ══════════════════════════════ -->
+      <div class="step-panel" id="step2">
+        <div>
+          <div class="modal-section-title">Compétences &amp; Service proposé</div>
+          <div class="modal-section-sub">Sélectionnez vos compétences et le type de service que vous souhaitez apporter au club.</div>
+        </div>
+
+        <!-- Compétences -->
+        <div class="form-group">
+          <label class="form-label">Vos compétences <span style="color:rgba(255,255,255,0.3);font-weight:400;text-transform:none;letter-spacing:0;">(choisissez au moins 2)</span></label>
+          <div class="chips-wrap" id="skillChips">
+            <div class="chip" onclick="toggleChip(this)">💻 Développement Web</div>
+            <div class="chip" onclick="toggleChip(this)">📱 Mobile (Android/iOS)</div>
+            <div class="chip" onclick="toggleChip(this)">🛡️ Cybersécurité</div>
+            <div class="chip" onclick="toggleChip(this)">🤖 Intelligence Artificielle</div>
+            <div class="chip" onclick="toggleChip(this)">📊 Data Science</div>
+            <div class="chip" onclick="toggleChip(this)">☁️ Cloud & DevOps</div>
+            <div class="chip" onclick="toggleChip(this)">🔧 Systèmes Embarqués</div>
+            <div class="chip" onclick="toggleChip(this)">🌐 Réseaux & Infra</div>
+            <div class="chip" onclick="toggleChip(this)">🎨 Design UI/UX</div>
+            <div class="chip" onclick="toggleChip(this)">📸 Photo & Vidéo</div>
+            <div class="chip" onclick="toggleChip(this)">✍️ Rédaction & Contenu</div>
+            <div class="chip" onclick="toggleChip(this)">📣 Communication</div>
+            <div class="chip" onclick="toggleChip(this)">🎙️ Prise de parole</div>
+            <div class="chip" onclick="toggleChip(this)">💰 Finance & Comptabilité</div>
+            <div class="chip" onclick="toggleChip(this)">🤝 Gestion de projet</div>
+            <div class="chip" onclick="toggleChip(this)">🏃 Organisation d'événements</div>
+            <div class="chip" onclick="toggleChip(this)">🌍 Langues étrangères</div>
+          </div>
+          <div class="form-err-msg" id="e-skills"><i class="fa-solid fa-circle-exclamation"></i> Sélectionnez au moins 2 compétences</div>
+        </div>
+
+        <!-- Niveau de compétence -->
+        <div class="form-group">
+          <label class="form-label">Niveau général</label>
+          <div class="exp-row">
+            <div class="exp-btn active" data-lvl="debutant" onclick="selectLevel(this)">
+              <div class="exp-btn-icon">🌱</div><div>Débutant</div>
+            </div>
+            <div class="exp-btn" data-lvl="intermediaire" onclick="selectLevel(this)">
+              <div class="exp-btn-icon">📘</div><div>Intermédiaire</div>
+            </div>
+            <div class="exp-btn" data-lvl="avance" onclick="selectLevel(this)">
+              <div class="exp-btn-icon">🚀</div><div>Avancé</div>
+            </div>
+            <div class="exp-btn" data-lvl="expert" onclick="selectLevel(this)">
+              <div class="exp-btn-icon">🏆</div><div>Expert</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Service proposé -->
+        <div class="form-group">
+          <label class="form-label">Service que vous souhaitez fournir au club</label>
+          <div class="service-grid" id="serviceGrid">
+            <div class="service-card" onclick="selectService(this)" data-s="Organisation">
+              <div class="service-icon">📋</div>
+              <div class="service-name">Organisation</div>
+              <div class="service-desc">Planification & logistique des événements</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Développement">
+              <div class="service-icon">💻</div>
+              <div class="service-name">Développement</div>
+              <div class="service-desc">Projets techniques, outils et applications</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Communication">
+              <div class="service-icon">📣</div>
+              <div class="service-name">Communication</div>
+              <div class="service-desc">Réseaux sociaux, com' interne & externe</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Design">
+              <div class="service-icon">🎨</div>
+              <div class="service-name">Design</div>
+              <div class="service-desc">Affiches, visuels et identité du club</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Formation">
+              <div class="service-icon">🎓</div>
+              <div class="service-name">Formation</div>
+              <div class="service-desc">Ateliers, workshops & mentoring</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Partenariats">
+              <div class="service-icon">🤝</div>
+              <div class="service-name">Partenariats</div>
+              <div class="service-desc">Sponsors, contacts entreprises & réseau</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Recherche">
+              <div class="service-icon">🔬</div>
+              <div class="service-name">Recherche</div>
+              <div class="service-desc">Veille, études & projets académiques</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Média">
+              <div class="service-icon">🎬</div>
+              <div class="service-name">Média & Photo</div>
+              <div class="service-desc">Couverture vidéo, photo & reportage</div>
+            </div>
+            <div class="service-card" onclick="selectService(this)" data-s="Logistique">
+              <div class="service-icon">🚚</div>
+              <div class="service-name">Logistique</div>
+              <div class="service-desc">Matériel, installation & coordination</div>
+            </div>
+          </div>
+          <div class="form-err-msg" id="e-service"><i class="fa-solid fa-circle-exclamation"></i> Sélectionnez un service</div>
+        </div>
+
+        <!-- Disponibilité -->
+        <div class="form-group">
+          <label class="form-label">Disponibilité hebdomadaire</label>
+          <div class="avail-grid">
+            <label class="avail-item"><input type="checkbox" value="lundi"/> Lundi</label>
+            <label class="avail-item"><input type="checkbox" value="mardi"/> Mardi</label>
+            <label class="avail-item"><input type="checkbox" value="mercredi"/> Mercredi</label>
+            <label class="avail-item"><input type="checkbox" value="jeudi"/> Jeudi</label>
+            <label class="avail-item"><input type="checkbox" value="vendredi"/> Vendredi</label>
+            <label class="avail-item"><input type="checkbox" value="samedi"/> Samedi</label>
+            <label class="avail-item"><input type="checkbox" value="weekend"/> Week-end</label>
+            <label class="avail-item"><input type="checkbox" value="flex"/> Flexible</label>
+          </div>
+        </div>
+      </div><!-- /step2 -->
+
+
+      <!-- ══════════════════════════════
+           STEP 3 — Département & Motivation
+      ══════════════════════════════ -->
+      <div class="step-panel" id="step3">
+        <div>
+          <div class="modal-section-title">Département &amp; Motivation</div>
+          <div class="modal-section-sub">Choisissez le département où vous souhaitez contribuer et expliquez votre motivation.</div>
+        </div>
+
+        <!-- Département -->
+        <div class="form-group">
+          <label class="form-label">Département souhaité <span style="color:rgba(255,255,255,0.3);font-weight:400;text-transform:none;">(choisissez-en un)</span></label>
+          <div class="dept-grid" id="deptGrid">
+            <div class="dept-card" onclick="selectDept(this)" data-dept="Tech">
+              <div class="dept-icon">💻</div>
+              <div class="dept-info">
+                <div class="dept-name">Technique</div>
+                <div class="dept-role">Développement, infra, code</div>
+              </div>
+              <div class="dept-check"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="dept-card" onclick="selectDept(this)" data-dept="Com">
+              <div class="dept-icon">📣</div>
+              <div class="dept-info">
+                <div class="dept-name">Communication</div>
+                <div class="dept-role">Réseaux sociaux, com', presse</div>
+              </div>
+              <div class="dept-check"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="dept-card" onclick="selectDept(this)" data-dept="Event">
+              <div class="dept-icon">🎉</div>
+              <div class="dept-info">
+                <div class="dept-name">Événementiel</div>
+                <div class="dept-role">Organisation, logistique, accueil</div>
+              </div>
+              <div class="dept-check"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="dept-card" onclick="selectDept(this)" data-dept="Design">
+              <div class="dept-icon">🎨</div>
+              <div class="dept-info">
+                <div class="dept-name">Design &amp; Créatif</div>
+                <div class="dept-role">Visuels, vidéos, identité</div>
+              </div>
+              <div class="dept-check"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="dept-card" onclick="selectDept(this)" data-dept="Formation">
+              <div class="dept-icon">🎓</div>
+              <div class="dept-info">
+                <div class="dept-name">Formation &amp; R&amp;D</div>
+                <div class="dept-role">Ateliers, recherche, veille</div>
+              </div>
+              <div class="dept-check"><i class="fa-solid fa-check"></i></div>
+            </div>
+            <div class="dept-card" onclick="selectDept(this)" data-dept="Partenariat">
+              <div class="dept-icon">🤝</div>
+              <div class="dept-info">
+                <div class="dept-name">Partenariats &amp; Finance</div>
+                <div class="dept-role">Sponsors, budget, réseau externe</div>
+              </div>
+              <div class="dept-check"><i class="fa-solid fa-check"></i></div>
+            </div>
+          </div>
+          <div class="form-err-msg" id="e-dept"><i class="fa-solid fa-circle-exclamation"></i> Sélectionnez un département</div>
+        </div>
+
+        <!-- Lettre de motivation -->
+        <div class="form-group">
+          <label class="form-label">Lettre de motivation</label>
+          <div class="input-wrap">
+            <textarea class="form-textarea" id="f-motivation"
+              placeholder="Expliquez pourquoi vous souhaitez rejoindre ce club, ce que vous espérez apporter et apprendre. Parlez de vos projets passés ou de votre vision pour le club…"
+              maxlength="600" oninput="updateChar()"></textarea>
+          </div>
+          <div class="char-count"><span id="charCount">0</span> / 600 caractères</div>
+          <div class="form-err-msg" id="e-motivation"><i class="fa-solid fa-circle-exclamation"></i> Minimum 50 caractères</div>
+        </div>
+
+        <!-- Portfolio / Lien -->
+        <div class="form-group">
+          <label class="form-label">Lien portfolio / GitHub <span style="color:rgba(255,255,255,0.3);font-weight:400;text-transform:none;">(optionnel)</span></label>
+          <div class="input-wrap">
+            <input type="url" class="form-input" id="f-portfolio" placeholder="https://github.com/votre-nom"/>
+            <i class="fa-solid fa-link input-icon"></i>
+          </div>
+        </div>
+
+        <!-- CGU -->
+        <label class="form-check">
+          <input type="checkbox" id="f-cgu"/>
+          <div class="check-box"></div>
+          <span class="check-label">J'accepte le <a href="#">règlement intérieur</a> du club et les <a href="#">conditions d'IsitcEVENT</a>. Je m'engage à participer activement aux activités du club.</span>
+        </label>
+        <div class="form-err-msg" id="e-cgu"><i class="fa-solid fa-circle-exclamation"></i> Veuillez accepter le règlement</div>
+      </div><!-- /step3 -->
+
+
+      <!-- ══════════════════════════════
+           STEP 4 — Récapitulatif
+      ══════════════════════════════ -->
+      <div class="step-panel" id="step4">
+        <div>
+          <div class="modal-section-title">Récapitulatif de votre candidature</div>
+          <div class="modal-section-sub">Vérifiez vos informations avant de soumettre votre demande d'adhésion.</div>
+        </div>
+
+        <!-- Summary blocks -->
+        <div class="summary-block">
+          <div class="summary-row">
+            <div class="summary-ico">👤</div>
+            <div>
+              <div class="summary-key">Étudiant</div>
+              <div class="summary-val" id="sum-name">—</div>
+            </div>
+          </div>
+          <div class="summary-row">
+            <div class="summary-ico">📧</div>
+            <div>
+              <div class="summary-key">Email</div>
+              <div class="summary-val" id="sum-email">—</div>
+            </div>
+          </div>
+          <div class="summary-row">
+            <div class="summary-ico">🎓</div>
+            <div>
+              <div class="summary-key">Filière &amp; Niveau</div>
+              <div class="summary-val" id="sum-filiere">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <div class="summary-row">
+            <div class="summary-ico">⚡</div>
+            <div>
+              <div class="summary-key">Compétences sélectionnées</div>
+              <div class="summary-chips" id="sum-skills"></div>
+            </div>
+          </div>
+          <div class="summary-row">
+            <div class="summary-ico">🛠️</div>
+            <div>
+              <div class="summary-key">Service proposé</div>
+              <div class="summary-val" id="sum-service">—</div>
+            </div>
+          </div>
+          <div class="summary-row">
+            <div class="summary-ico">📅</div>
+            <div>
+              <div class="summary-key">Disponibilité</div>
+              <div class="summary-val" id="sum-dispo">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <div class="summary-row">
+            <div class="summary-ico">🏛️</div>
+            <div>
+              <div class="summary-key">Département souhaité</div>
+              <div class="summary-val" id="sum-dept">—</div>
+            </div>
+          </div>
+          <div class="summary-row">
+            <div class="summary-ico">💬</div>
+            <div>
+              <div class="summary-key">Motivation</div>
+              <div class="summary-val" id="sum-motivation" style="font-size:0.82rem;color:rgba(255,255,255,0.65);font-style:italic;">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:rgba(242,101,34,0.08);border:1px solid rgba(242,101,34,0.22);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;">
+          <div style="font-size:1.1rem;flex-shrink:0;margin-top:1px;">ℹ️</div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);line-height:1.65;">
+            Votre candidature sera examinée par les responsables du club <strong style="color:rgba(255,255,255,0.8)" id="sum-clubName">—</strong>. Vous recevrez une réponse par email dans un délai de <strong style="color:rgba(255,255,255,0.8)">5 à 7 jours ouvrables</strong>.
+          </div>
+        </div>
+      </div><!-- /step4 -->
+
+      <!-- ══ SUCCESS ══ -->
+      <div class="modal-success" id="modalSuccess">
+        <div class="success-ring">🎉</div>
+        <div class="success-club-badge">
+          <span id="successEmoji">🌐</span>
+          <span id="successClub">ATAST</span>
+        </div>
+        <div class="success-title">Candidature envoyée !</div>
+        <div class="success-sub">
+          Votre demande d'adhésion a bien été reçue. Les responsables du club vous contacteront par email dans les prochains jours.
+        </div>
+        <button class="btn-modal-next" style="margin:0;" onclick="closeModal()">
+          Retour aux clubs <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+    </div><!-- /modal-body -->
+
+    <!-- ── Footer navigation ── -->
+    <div class="modal-footer" id="modalFooter">
+      <button class="btn-modal-back" id="btnBack" onclick="prevStep()" style="visibility:hidden;">
+        <i class="fa-solid fa-arrow-left"></i> Retour
+      </button>
+      <button class="btn-modal-next" id="btnNext" onclick="nextStep()">
+        Continuer <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+  </div><!-- /club-modal -->
+</div><!-- /club-overlay -->
+
+
+<!-- ══════════════════════════════
+     SCRIPTS
+══════════════════════════════ -->
+<script>
+  /* ── Scroll reveal ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  function scrollToClubs() { document.getElementById('clubs').scrollIntoView({ behavior: 'smooth' }); }
+
+  /* ══════════════════════════════
+     MODAL STATE
+  ══════════════════════════════ */
+  let currentStep = 1;
+  const totalSteps = 4;
+  let selectedExp = 'non';
+  let selectedLevel = 'debutant';
+  let selectedService = null;
+  let selectedDept = null;
+
+  /* ── Open modal ── */
+  function openClubModal(name, emoji, tag) {
+    document.getElementById('mClubName').textContent = name;
+    document.getElementById('mClubEmoji').textContent = emoji;
+    currentStep = 1;
+    selectedService = null;
+    selectedDept = null;
+    // reset
+    document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.avail-item').forEach(a => { a.classList.remove('selected'); a.querySelector('input').checked = false; });
+    document.querySelectorAll('.exp-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+    document.querySelectorAll('[data-lvl]').forEach((b, i) => b.classList.toggle('active', i === 0));
+    document.querySelectorAll('.form-err-msg').forEach(e => e.classList.remove('show'));
+    document.querySelectorAll('.form-input, .form-select, .form-textarea').forEach(i => { i.value = ''; i.classList.remove('err'); });
+    document.getElementById('charCount').textContent = '0';
+    document.getElementById('f-cgu').checked = false;
+    document.getElementById('modalSuccess').classList.remove('show');
+    document.getElementById('modalFooter').style.display = '';
+    document.getElementById('modalSteps').style.display = '';
+    renderStep();
+    document.getElementById('clubOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('clubOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('clubOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('clubOverlay')) closeModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ── Render step UI ── */
+  function renderStep() {
+    // panels
+    for (let i = 1; i <= totalSteps; i++) {
+      const p = document.getElementById('step' + i);
+      p.classList.toggle('active', i === currentStep);
+    }
+    // stepper
+    for (let i = 1; i <= totalSteps; i++) {
+      const ms = document.getElementById('ms' + i);
+      ms.classList.remove('active', 'done');
+      if (i < currentStep) ms.classList.add('done');
+      else if (i === currentStep) ms.classList.add('active');
+      ms.querySelector('.mstep-num').textContent = i < currentStep ? '✓' : i;
+      if (i < totalSteps) {
+        document.getElementById('ml' + i).classList.toggle('done', i < currentStep);
+      }
+    }
+    // buttons
+    const btnBack = document.getElementById('btnBack');
+    const btnNext = document.getElementById('btnNext');
+    btnBack.style.visibility = currentStep > 1 ? 'visible' : 'hidden';
+    if (currentStep === totalSteps) {
+      btnNext.innerHTML = 'Soumettre ma candidature <i class="fa-solid fa-paper-plane"></i>';
+    } else {
+      btnNext.innerHTML = 'Continuer <i class="fa-solid fa-arrow-right"></i>';
+    }
+    // scroll modal top
+    document.getElementById('clubModal').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── Validation ── */
+  function validateStep(step) {
+    let ok = true;
+    if (step === 1) {
+      const prenom = document.getElementById('f-prenom').value.trim();
+      const nom    = document.getElementById('f-nom').value.trim();
+      const email  = document.getElementById('f-email').value.trim();
+      const fil    = document.getElementById('f-filiere').value;
+      const showE  = (id, show, inputId) => {
+        document.getElementById(id).classList.toggle('show', show);
+        if (inputId) document.getElementById(inputId).classList.toggle('err', show);
+      };
+      showE('e-prenom', prenom.length < 2, 'f-prenom'); if (prenom.length < 2) ok = false;
+      showE('e-nom', nom.length < 2, 'f-nom'); if (nom.length < 2) ok = false;
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      showE('e-email', !emailOk, 'f-email'); if (!emailOk) ok = false;
+      showE('e-filiere', !fil, 'f-filiere'); if (!fil) ok = false;
+    }
+    if (step === 2) {
+      const selected = document.querySelectorAll('#skillChips .chip.selected');
+      const hasService = !!selectedService;
+      document.getElementById('e-skills').classList.toggle('show', selected.length < 2);
+      document.getElementById('e-service').classList.toggle('show', !hasService);
+      if (selected.length < 2 || !hasService) ok = false;
+    }
+    if (step === 3) {
+      const hasDept = !!selectedDept;
+      const motiv   = document.getElementById('f-motivation').value.trim();
+      const cgu     = document.getElementById('f-cgu').checked;
+      document.getElementById('e-dept').classList.toggle('show', !hasDept);
+      document.getElementById('e-motivation').classList.toggle('show', motiv.length < 50);
+      document.getElementById('e-cgu').classList.toggle('show', !cgu);
+      if (!hasDept) ok = false;
+      if (motiv.length < 50) { document.getElementById('f-motivation').classList.add('err'); ok = false; }
+      else document.getElementById('f-motivation').classList.remove('err');
+      if (!cgu) ok = false;
+    }
+    return ok;
+  }
+
+  /* ── Build summary ── */
+  function buildSummary() {
+    const prenom = document.getElementById('f-prenom').value.trim();
+    const nom    = document.getElementById('f-nom').value.trim();
+    const email  = document.getElementById('f-email').value.trim();
+    const fil    = document.getElementById('f-filiere').value;
+    const niv    = document.getElementById('f-niveau').value;
+
+    document.getElementById('sum-name').textContent    = prenom + ' ' + nom;
+    document.getElementById('sum-email').textContent   = email;
+    document.getElementById('sum-filiere').textContent = [fil, niv].filter(Boolean).join(' — ') || '—';
+
+    // skills
+    const skillContainer = document.getElementById('sum-skills');
+    skillContainer.innerHTML = '';
+    document.querySelectorAll('#skillChips .chip.selected').forEach(c => {
+      const chip = document.createElement('div');
+      chip.className = 'summary-chip';
+      chip.textContent = c.textContent;
+      skillContainer.appendChild(chip);
+    });
+
+    document.getElementById('sum-service').textContent = selectedService || '—';
+
+    // disponibilité
+    const dispoChecked = [...document.querySelectorAll('.avail-item input:checked')].map(i => i.value);
+    document.getElementById('sum-dispo').textContent = dispoChecked.length ? dispoChecked.join(', ') : 'Non précisée';
+
+    document.getElementById('sum-dept').textContent   = selectedDept || '—';
+    document.getElementById('sum-motivation').textContent = document.getElementById('f-motivation').value.trim().substring(0, 160) + '…';
+    document.getElementById('sum-clubName').textContent = document.getElementById('mClubName').textContent;
+  }
+
+  /* ── Next / Prev ── */
+  function nextStep() {
+    if (!validateStep(currentStep)) return;
+    if (currentStep === totalSteps) {
+      // SUBMIT
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('modalSuccess').classList.add('show');
+      document.getElementById('modalFooter').style.display = 'none';
+      document.getElementById('modalSteps').style.display = 'none';
+      document.getElementById('successEmoji').textContent = document.getElementById('mClubEmoji').textContent;
+      document.getElementById('successClub').textContent  = document.getElementById('mClubName').textContent;
+      return;
+    }
+    if (currentStep === 3) buildSummary();
+    currentStep++;
+    renderStep();
+  }
+
+  function prevStep() {
+    if (currentStep <= 1) return;
+    currentStep--;
+    renderStep();
+  }
+
+  /* ── Chips ── */
+  function toggleChip(el) {
+    el.classList.toggle('selected');
+    document.getElementById('e-skills').classList.remove('show');
+  }
+
+  /* ── Service cards ── */
+  function selectService(el) {
+    document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedService = el.dataset.s;
+    document.getElementById('e-service').classList.remove('show');
+  }
+
+  /* ── Département cards ── */
+  function selectDept(el) {
+    document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDept = el.dataset.dept;
+    document.getElementById('e-dept').classList.remove('show');
+  }
+
+  /* ── Exp & Level toggles ── */
+  function selectExp(el) {
+    document.querySelectorAll('[data-exp]').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedExp = el.dataset.exp;
+  }
+  function selectLevel(el) {
+    document.querySelectorAll('[data-lvl]').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedLevel = el.dataset.lvl;
+  }
+
+  /* ── Avail toggles ── */
+  document.querySelectorAll('.avail-item').forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('selected');
+      item.querySelector('input').checked = item.classList.contains('selected');
+    });
+  });
+
+  /* ── Char counter ── */
+  function updateChar() {
+    const len = document.getElementById('f-motivation').value.length;
+    document.getElementById('charCount').textContent = len;
+    if (len >= 50) { document.getElementById('f-motivation').classList.remove('err'); document.getElementById('e-motivation').classList.remove('show'); }
+  }
+
+  /* ── Clear errors on input ── */
+  document.querySelectorAll('.form-input, .form-select').forEach(inp => {
+    inp.addEventListener('input', () => inp.classList.remove('err'));
+  });
+</script>
+
+</body>
+</html>

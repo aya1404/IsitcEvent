@@ -1,0 +1,21 @@
+- on va ajoute un partie galerie qui contient les photos et l'historique de chaque event (done)
+- focus on el partie mta3 nouvelle evenment (feha barche khedma)
+- digramme usecase (canva) changement , correction (done)
+- partie contient les annonces 
+- free space pour les avis 
+- compléter le backlog produit (sprints)
+- reservation de place si l'evenement ayant nombre de place 
+-supprission de réservation
+- parite organizateur ajouter un evenment 
+diagramme de classe de sprint1*
+1 - interface  organizateur : 2 anwe3 responsable de club w 3ana organizateur d' evenement
+--- acceder a la gestion des evenement : ajout , modfier , supp event 
+--- consulter les evenement proposé et voir leur stattus (refusé , accepter , enattente d'apres l'admin) 
+--- modifier club 
+--- accepter ou refuser un memeber club
+--- ajouter des images dans le galerie 
+2 - interface visiteur :
+--- 
+3-interface admin : 
+
+
